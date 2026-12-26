@@ -5,7 +5,7 @@ import requests
 from . import config
 
 BASE = "https://generativelanguage.googleapis.com/v1beta"
-FALLBACK_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-flash-latest"]
+FALLBACK_MODELS = ["gemini-2.5-flash", "gemini-flash-latest", "gemini-2.5-flash-lite", "gemini-2.0-flash"]
 
 
 def _models():
@@ -22,13 +22,22 @@ def generate_json(prompt, temperature=0.9):
     last = None
     for model in _models():
         for attempt in range(3):
-            r = requests.post(
-                f"{BASE}/models/{model}:generateContent",
-                headers={"x-goog-api-key": config.GEMINI_API_KEY},
-                json={"contents": [{"role": "user", "parts": [{"text": prompt}]}],
-                      "generationConfig": {"temperature": temperature,
-                                           "responseMimeType": "application/json"}},
-                timeout=180)
+            gen = {"temperature": temperature, "responseMimeType": "application/json"}
+            if "2.5-flash" in model:
+                gen["thinkingConfig"] = {"thinkingBudget": 0}  # faster; not needed for this task
+            try:
+                r = requests.post(
+                    f"{BASE}/models/{model}:generateContent",
+                    headers={"x-goog-api-key": config.GEMINI_API_KEY},
+                    json={"contents": [{"role": "user", "parts": [{"text": prompt}]}],
+                          "generationConfig": gen},
+                    timeout=(15, 120))
+            except requests.exceptions.RequestException as e:
+                last = f"{model}: {type(e).__name__}"
+                print("gemini retry:", last)
+                time.sleep(10)
+                continue
+            print(f"gemini {model}: HTTP {r.status_code}")
             if r.status_code == 404:
                 last = f"model {model} not found"
                 break
