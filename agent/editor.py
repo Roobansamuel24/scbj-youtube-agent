@@ -60,9 +60,9 @@ WrapStyle: 0
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,Inter Display,94,&H00FFFFFF,&H00FFFFFF,&H00140E0A,&H96000000,-1,0,0,0,100,100,0,0,1,5,3,2,60,60,520,1
-Style: Ref,Inter Display,48,&H0063C0F2,&H0063C0F2,&H00140E0A,&H96000000,-1,0,0,0,100,100,2,0,1,3,2,2,60,60,420,1
-Style: End,Inter Display,42,&H00F0FAFF,&H00F0FAFF,&H00140E0A,&H96000000,-1,0,0,0,100,100,8,0,1,3,2,8,60,60,560,1
+Style: Cap,Inter,94,&H00FFFFFF,&H00FFFFFF,&H00140E0A,&H96000000,-1,0,0,0,100,100,0,0,1,5,3,2,60,60,520,1
+Style: Ref,Inter,48,&H0063C0F2,&H0063C0F2,&H00140E0A,&H96000000,-1,0,0,0,100,100,2,0,1,3,2,2,60,60,420,1
+Style: End,Inter,42,&H00F0FAFF,&H00F0FAFF,&H00140E0A,&H96000000,-1,0,0,0,100,100,8,0,1,3,2,8,60,60,560,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text

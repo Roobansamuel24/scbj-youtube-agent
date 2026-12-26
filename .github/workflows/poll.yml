@@ -33,7 +33,7 @@ jobs:
         run: python -m agent.main poll
       - name: Save state after poll
         if: always()
-        run: .github/workflows/_commit.sh poll
+        run: bash .github/workflows/_commit.sh poll
       - if: steps.poll.outputs.next == 'build' || steps.poll.outputs.next == 'publish'
         uses: actions/cache@v4
         with:
@@ -41,7 +41,7 @@ jobs:
           key: kokoro-v1.0
       - if: steps.poll.outputs.next == 'build' || steps.poll.outputs.next == 'publish'
         run: |
-          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg libsndfile1 >/dev/null
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg libsndfile1 fonts-inter fonts-dejavu-core >/dev/null || sudo apt-get install -y -q ffmpeg libsndfile1 fonts-dejavu-core >/dev/null
           pip install -q -r requirements.txt
       - if: steps.poll.outputs.next == 'build'
         run: python -m agent.main build
@@ -49,4 +49,4 @@ jobs:
         run: python -m agent.main publish
       - name: Save state after build/publish
         if: always() && (steps.poll.outputs.next == 'build' || steps.poll.outputs.next == 'publish')
-        run: .github/workflows/_commit.sh ${{ steps.poll.outputs.next }}
+        run: bash .github/workflows/_commit.sh ${{ steps.poll.outputs.next }}

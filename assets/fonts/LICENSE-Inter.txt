@@ -1,2 +1,1 @@
-InterDisplay-Bold.otf is part of the Inter typeface by Rasmus Andersson (https://rsms.me/inter/),
-licensed under the SIL Open Font License, Version 1.1 (https://openfontlicense.org).
+Fonts: the workflow installs Inter (OFL) from Ubuntu; add any .ttf/.otf here to override.

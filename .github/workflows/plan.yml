@@ -25,4 +25,4 @@ jobs:
       - run: pip install -q requests
       - run: python -m agent.main plan
       - if: always()
-        run: .github/workflows/_commit.sh plan
+        run: bash .github/workflows/_commit.sh plan
