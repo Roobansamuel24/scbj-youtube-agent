@@ -119,13 +119,17 @@ def handle_callback(s, ep, cb):
 def do_poll():
     s = state.load()
     next_action = None
-    for u in tg.updates(s.get("telegram_offset", 0)):
+    me = tg.call("getMe")
+    ups = tg.updates(s.get("telegram_offset", 0))
+    print(f"bot: @{me.get('username')} | new messages: {len(ups)} | chat id set: {bool(config.TELEGRAM_CHAT_ID)}")
+    for u in ups:
         s["telegram_offset"] = u["update_id"] + 1
         msg = u.get("message")
         cb = u.get("callback_query")
         chat = str((msg or {}).get("chat", {}).get("id") or (cb or {}).get("message", {}).get("chat", {}).get("id"))
         if chat != str(config.TELEGRAM_CHAT_ID):
-            if msg and msg.get("text", "").startswith("/start"):
+            print("message from chat", chat, "(not the owner chat)")
+            if msg and (msg.get("text", "").startswith("/start") or not config.TELEGRAM_CHAT_ID):
                 tg.send(f"Your chat id is {chat}. Put it in the TELEGRAM_CHAT_ID secret.", chat_id=chat)
             continue
         ep = state.load_ep(s.get("current"))
