@@ -1,7 +1,7 @@
 name: Poll Telegram
 on:
   schedule:
-    - cron: "*/30 * * * *"   # every 30 min (free-tier friendly). Public repo? use */10
+    - cron: "*/10 * * * *"   # every 10 min (free for public repos). Private repo? use */30
   workflow_dispatch:
 permissions:
   contents: write
