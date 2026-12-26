@@ -1,0 +1,247 @@
+"""Entry point.  python -m agent.main plan | poll | build
+plan  - daily: research trends, write + validate a 3D Short, send Veo prompts to Telegram
+poll  - every N minutes: read Telegram (clips, buttons, commands); flags when a build is needed
+build - edit the video from the received clips and send the preview for approval
+"""
+import os
+import sys
+import traceback
+from datetime import datetime, timezone
+from . import config, state, telegram as tg
+
+esc = tg.esc
+
+
+def gh_output(key, value):
+    p = os.environ.get("GITHUB_OUTPUT")
+    if p:
+        with open(p, "a") as f:
+            f.write(f"{key}={value}\n")
+
+
+# ---------------------------------------------------------------- plan
+def send_plan(ep):
+    sc, idea, verse = ep["script"], ep["idea"], ep["verse"]
+    warn = ""
+    if not verse.get("verified"):
+        warn = "\n⚠️ <b>Verse could not be auto-checked</b>. Please confirm the quote on BibleGateway.\n"
+    if ep.get("validation_errors"):
+        warn += "\n⚠️ Script checks not fully passed: " + esc("; ".join(ep["validation_errors"])) + "\n"
+    script_txt = "\n".join(f"{i + 1}. {esc(s['voiceover'])}" for i, s in enumerate(sc["shots"]))
+    tg.send(f"🎬 <b>New 3D Short ready to produce</b>  ({esc(ep['id'])})\n\n"
+            f"<b>{esc(sc['title'])}</b>\n💡 {esc(idea.get('angle', ''))}\n"
+            f"📈 Trend fit: {esc(idea.get('trend_fit', ''))}\n"
+            f"📖 {esc(verse['reference'])}: “{esc(sc.get('quote', {}).get('text', ''))}”\n{warn}\n"
+            f"<b>Voiceover</b>\n{script_txt}")
+    for i, s in enumerate(sc["shots"]):
+        tg.send(f"🎥 <b>Shot {i + 1}/{len(sc['shots'])}</b>: paste into Gemini → Video (Veo), 9:16\n\n"
+                f"<code>{esc(s['veo_prompt'])}</code>")
+    tg.send("👉 Generate each shot in the Gemini app (portrait 9:16), then send me the "
+            f"<b>{len(sc['shots'])} clips in order</b> (as videos, one by one).\n"
+            "Commands: /status · /resetclips · /new (different idea)")
+
+
+def do_plan(force=False):
+    s = state.load()
+    cur = state.load_ep(s.get("current"))
+    if cur and cur["status"] in ("awaiting_clips", "awaiting_approval") and not force:
+        n = len(cur.get("clips", []))
+        tg.send(f"⏰ Reminder: today's Short is still waiting ({esc(cur['script']['title'])}). "
+                + (f"Clips received: {n}/{len(cur['script']['shots'])}." if cur["status"] == "awaiting_clips"
+                   else "Preview is waiting for your approval."))
+        return
+    from . import planner
+    tg.send("🔎 Researching trends and writing today's Short…")
+    plan = planner.make_plan(state.recent_episodes(), s.get("feedback", []))
+    eid = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M")
+    ep = {"id": eid, "status": "awaiting_clips", "created": state.now_iso(), "clips": [], **plan}
+    state.save_ep(ep)
+    s["current"] = eid
+    state.save(s)
+    send_plan(ep)
+
+
+# ---------------------------------------------------------------- poll
+def handle_text(s, ep, text):
+    t = text.strip()
+    cmd = t.split()[0].lower() if t else ""
+    if cmd == "/start":
+        tg.send("👋 Your agent is connected.")
+    elif cmd == "/status":
+        if not ep:
+            tg.send("No episode in progress. Send /new to create one.")
+        else:
+            tg.send(f"📋 {esc(ep['script']['title'])}\nStatus: {ep['status']}\n"
+                    f"Clips: {len(ep.get('clips', []))}/{len(ep['script']['shots'])}")
+    elif cmd == "/resetclips" and ep:
+        ep["clips"], ep["status"] = [], "awaiting_clips"
+        state.save_ep(ep)
+        tg.send("🧹 Clips cleared. Send them again in order.")
+    elif cmd == "/new":
+        return "plan"
+    elif cmd == "/rebuild" and ep and ep.get("clips"):
+        ep["status"] = "building"
+        state.save_ep(ep)
+        return "build"
+    elif ep and ep.get("status") == "awaiting_feedback":
+        s.setdefault("feedback", []).append(f"{ep['script']['title']}: {t}")
+        ep["status"] = "rejected"
+        ep["feedback"] = t
+        state.save_ep(ep)
+        tg.send("🙏 Thanks, I'll use that feedback in future episodes. Send /new for a new idea now, "
+                "or /resetclips to resend clips for this one.")
+    else:
+        tg.send("Commands: /status · /new · /resetclips · /rebuild")
+    return None
+
+
+def handle_callback(s, ep, cb):
+    tg.answer_callback(cb["id"])
+    action, _, eid = cb.get("data", "").partition(":")
+    if not ep or ep["id"] != eid:
+        tg.send("That button belongs to an older episode.")
+        return None
+    if action == "approve" and ep["status"] == "awaiting_approval":
+        ep["status"] = "approved"
+        state.save_ep(ep)
+        return "publish"
+    if action == "reject":
+        ep["status"] = "awaiting_feedback"
+        state.save_ep(ep)
+        tg.send("❌ Rejected. What should change? (Reply with a sentence; I'll learn from it.)")
+    if action == "rebuild":
+        ep["status"] = "building"
+        state.save_ep(ep)
+        return "build"
+    return None
+
+
+def do_poll():
+    s = state.load()
+    next_action = None
+    for u in tg.updates(s.get("telegram_offset", 0)):
+        s["telegram_offset"] = u["update_id"] + 1
+        msg = u.get("message")
+        cb = u.get("callback_query")
+        chat = str((msg or {}).get("chat", {}).get("id") or (cb or {}).get("message", {}).get("chat", {}).get("id"))
+        if chat != str(config.TELEGRAM_CHAT_ID):
+            if msg and msg.get("text", "").startswith("/start"):
+                tg.send(f"Your chat id is {chat}. Put it in the TELEGRAM_CHAT_ID secret.", chat_id=chat)
+            continue
+        ep = state.load_ep(s.get("current"))
+        if cb:
+            next_action = handle_callback(s, ep, cb) or next_action
+            continue
+        media = msg.get("video") or msg.get("animation") or (
+            msg.get("document") if str(msg.get("document", {}).get("mime_type", "")).startswith("video") else None)
+        if media:
+            if not ep or ep["status"] != "awaiting_clips":
+                tg.send("I'm not waiting for clips right now. Send /new to start an episode.")
+                continue
+            need = len(ep["script"]["shots"])
+            if media.get("file_size", 0) > 20_000_000:
+                tg.send("⚠️ That clip is over 20 MB (Telegram bot limit). Send it as a normal video so Telegram compresses it.")
+                continue
+            ep["clips"].append(media["file_id"])
+            got = len(ep["clips"])
+            if got >= need:
+                ep["clips"] = ep["clips"][:need]
+                ep["status"] = "building"
+                tg.send(f"✅ All {need} clips received. Editing your Short now (about 5-10 min)…")
+                next_action = "build"
+            else:
+                tg.send(f"👍 Clip {got}/{need} received.")
+            state.save_ep(ep)
+        elif msg.get("text"):
+            next_action = handle_text(s, ep, msg["text"]) or next_action
+    state.save(s)
+    ep = state.load_ep(s.get("current"))
+    if ep and ep["status"] in ("building", "approved") and not next_action:
+        next_action = "build" if ep["status"] == "building" else "publish"
+    if next_action == "plan":
+        do_plan(force=True)
+        next_action = None
+    gh_output("next", next_action or "none")
+    print("next:", next_action)
+
+
+# ---------------------------------------------------------------- build / publish
+def render(ep):
+    from . import editor
+    work = config.WORK / ep["id"]
+    work.mkdir(parents=True, exist_ok=True)
+    clips = [tg.download(fid, work / f"clip_{i}.mp4") for i, fid in enumerate(ep["clips"])]
+    out, dur = editor.build(ep, clips, work)
+    return out, dur
+
+
+def do_build():
+    s = state.load()
+    ep = state.load_ep(s.get("current"))
+    if not ep or ep["status"] not in ("building",):
+        print("nothing to build")
+        return
+    out, dur = render(ep)
+    sc = ep["script"]
+    res = tg.send_video(out, caption=f"🎬 <b>{esc(sc['title'])}</b>\n{dur:.0f}s · review and choose:",
+                        buttons=[[("✅ Approve & post", f"approve:{ep['id']}")],
+                                 [("🔁 Re-edit", f"rebuild:{ep['id']}"), ("❌ Reject", f"reject:{ep['id']}")]])
+    ep["preview_file_id"] = res.get("video", {}).get("file_id")
+    ep["status"] = "awaiting_approval"
+    state.save_ep(ep)
+
+
+def do_publish():
+    from . import youtube
+    s = state.load()
+    ep = state.load_ep(s.get("current"))
+    if not ep or ep["status"] != "approved":
+        print("nothing to publish")
+        return
+    work = config.WORK / ep["id"]
+    work.mkdir(parents=True, exist_ok=True)
+    path = work / "final.mp4"
+    try:
+        tg.download(ep["preview_file_id"], path)
+    except Exception:
+        path, _ = render(ep)
+    if not (config.YT_CLIENT_ID and config.YT_REFRESH_TOKEN):
+        tg.send("✅ Approved. YouTube posting isn't set up yet, so please upload the preview above in the YouTube app.")
+        ep["status"] = "posted_manually"
+    else:
+        vid = youtube.upload(path, ep["script"])
+        ep["youtube_id"], ep["status"] = vid, "posted"
+        note = ""
+        if config.YOUTUBE_PRIVACY == "private":
+            note = ("\n🔒 Uploaded as <b>private</b>. Open YouTube Studio and set it to Public "
+                    "(or set YOUTUBE_PRIVACY=public once your API project is verified).")
+        tg.send(f"🚀 Uploaded! https://youtube.com/shorts/{vid}{note}\n"
+                f"📌 Pin this comment: {esc(ep['script'].get('pinned_comment', ''))}")
+    state.save_ep(ep)
+
+
+def main():
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "poll"
+    try:
+        {"plan": do_plan, "poll": do_poll, "build": do_build, "publish": do_publish}[cmd]()
+    except Exception as e:
+        traceback.print_exc()
+        try:
+            tg.send(f"⚠️ Agent error during <b>{cmd}</b>: {esc(str(e)[:600])}")
+        except Exception:
+            pass
+        s = state.load()
+        ep = state.load_ep(s.get("current"))
+        if ep and cmd == "build" and ep["status"] == "building":
+            ep["status"] = "build_failed"
+            state.save_ep(ep)
+            tg.send("Send /rebuild to try the edit again, or /resetclips to resend clips.")
+        if ep and cmd == "publish" and ep["status"] == "approved":
+            ep["status"] = "awaiting_approval"
+            state.save_ep(ep)
+            tg.send("Posting failed. Fix the issue above, then tap ✅ Approve on the preview again.")
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

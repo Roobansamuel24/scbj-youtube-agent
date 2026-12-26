@@ -1,0 +1,37 @@
+"""All settings come from environment variables (GitHub Actions secrets / variables)."""
+import os
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+STATE_DIR = ROOT / "state"
+EPISODES_DIR = STATE_DIR / "episodes"
+ASSETS = ROOT / "assets"
+WORK = Path(os.environ.get("AGENT_WORK", "/tmp/yt-agent-work"))
+
+
+def env(name, default=None):
+    v = os.environ.get(name, "")
+    return v if v.strip() else default
+
+
+# Secrets
+TELEGRAM_BOT_TOKEN = env("TELEGRAM_BOT_TOKEN")
+TELEGRAM_CHAT_ID = env("TELEGRAM_CHAT_ID")
+GEMINI_API_KEY = env("GEMINI_API_KEY")
+YOUTUBE_API_KEY = env("YOUTUBE_API_KEY")
+YT_CLIENT_ID = env("YT_CLIENT_ID")
+YT_CLIENT_SECRET = env("YT_CLIENT_SECRET")
+YT_REFRESH_TOKEN = env("YT_REFRESH_TOKEN")
+
+# Settings (GitHub "variables"; all optional)
+GEMINI_MODEL = env("GEMINI_MODEL", "gemini-2.5-flash")
+SHOTS = int(env("SHOTS", "6"))
+KOKORO_VOICE = env("KOKORO_VOICE", "af_heart")
+KOKORO_SPEED = float(env("KOKORO_SPEED", "0.92"))
+KOKORO_DIR = Path(env("KOKORO_DIR", str(Path.home() / ".cache" / "kokoro")))
+YOUTUBE_PRIVACY = env("YOUTUBE_PRIVACY", "private")  # private | unlisted | public
+YOUTUBE_CATEGORY = env("YOUTUBE_CATEGORY", "22")      # 22 = People & Blogs
+DECLARE_SYNTHETIC = env("DECLARE_SYNTHETIC", "true").lower() == "true"
+BIBLE_TRANSLATION = env("BIBLE_TRANSLATION", "web")   # World English Bible: public domain
+CHANNEL_NAME = env("CHANNEL_NAME", "Still Coming Back Jesus")
+TAGLINE = env("TAGLINE", "No matter how far you've gone, Jesus is calling you back.")

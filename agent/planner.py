@@ -1,0 +1,144 @@
+"""Turns trends + channel brief into a validated 3D Short plan (script, Veo prompts, metadata)."""
+import json
+from datetime import datetime, timezone
+from . import config, gemini, bible, trends
+
+TRANSITIONS = ["fade", "fadewhite", "fadeblack", "dissolve", "smoothleft", "smoothright",
+               "smoothup", "zoomin", "circleopen", "radial", "hblur", "slideleft", "slideup"]
+
+BRIEF = f"""
+CHANNEL: "{config.CHANNEL_NAME}" - faceless YouTube Shorts.
+MISSION: help people (especially young adults) who drifted from God return to Jesus.
+CORE MESSAGE / TAGLINE: "{config.TAGLINE}"
+FORMAT: Pixar-style 3D animated story Shorts (cute expressive characters, often animals,
+cinematic lighting) retelling Bible stories, parables and modern relatable situations,
+always landing on Jesus' love, grace, forgiveness, repentance and hope.
+TONE: emotional, hopeful, compassionate, simple English. Never shame, never fear-based,
+never invent Bible quotes, never exaggerate or add events to Scripture as if they were written there.
+STRUCTURE: Hook (first 1-3 s, relatable emotional line) -> struggle -> Jesus / Bible truth ->
+emotional payoff -> gentle call to action (pray, reflect, comment, share).
+"""
+
+STYLE = ("Pixar-style 3D animation, cinematic lighting, soft volumetric light, shallow depth of "
+         "field, highly detailed fur and fabric, expressive eyes, warm color grade, main subject centered in frame, vertical 9:16")
+
+
+def _season():
+    d = datetime.now(timezone.utc)
+    m, day = d.month, d.day
+    if m == 12 and day <= 25:
+        return "Christmas season (Advent): nativity, Immanuel, joy, making room for Jesus."
+    if (m == 12 and day > 25) or (m == 1 and day <= 10):
+        return "New Year: fresh start, repentance, God's mercies are new, leaving the past."
+    if m in (3, 4):
+        return "Lent / Easter season (if near): the cross, resurrection, forgiveness."
+    return "Ordinary season: any pillar."
+
+
+def choose_idea(trend_list, recent, feedback):
+    prompt = f"""{BRIEF}
+TODAY: {datetime.now(timezone.utc):%A %d %B %Y}. SEASON: {_season()}
+
+TRENDING SHORTS RIGHT NOW (title | views per hour):
+{chr(10).join(f"- {t['title']} | {t['vph']}/h" for t in trend_list) or "- (no trend data today)"}
+
+EPISODES WE ALREADY MADE (do not repeat topic or verse):
+{chr(10).join(f"- {e.get('idea', {}).get('topic')} ({e.get('idea', {}).get('verse_ref')})" for e in recent) or "- none yet"}
+
+OWNER FEEDBACK ON PAST EPISODES (follow it):
+{chr(10).join(f"- {f}" for f in feedback[-10:]) or "- none yet"}
+
+Pick ONE strong, original idea for today's 3D Short that rides what is trending (format, emotion,
+character type) while staying 100% on our mission. Return JSON:
+{{"topic": str, "angle": str (one sentence: the emotional hook idea),
+  "verse_ref": str (ONE real Bible passage, 1-3 verses, e.g. "Luke 15:4-5"),
+  "trend_fit": str (why this matches current trends), "characters": [str]}}"""
+    return gemini.generate_json(prompt, temperature=1.0)
+
+
+def write_script(idea, verse, errors=None):
+    if verse.get("verified"):
+        scripture = f'EXACT SCRIPTURE ({verse["reference"]}, World English Bible): "{verse["text"]}"'
+    else:
+        scripture = (f"SCRIPTURE: {verse['reference']} (World English Bible). The text could not be "
+                     "fetched; quote it exactly as written in the WEB translation - it will be checked by hand.")
+    fix = ""
+    if errors:
+        fix = "YOUR PREVIOUS ATTEMPT WAS REJECTED FOR THESE REASONS - FIX ALL:\n- " + "\n- ".join(errors)
+    prompt = f"""{BRIEF}
+IDEA: {json.dumps(idea, ensure_ascii=False)}
+{scripture}
+
+Write a {config.SHOTS}-shot 3D animated Short, 35-45 seconds total.
+Rules:
+- Exactly {config.SHOTS} shots. Each shot is ONE ~8 second video clip the owner will generate
+  with Google Veo by pasting your veo_prompt into the Gemini app.
+- voiceover per shot: 6-20 words, spoken slowly. Total 85-125 words.
+- Shot 1 voiceover is the hook. Last shot ends with a gentle call to action.
+- Exactly one shot quotes Scripture: put the quoted words in "quote" and they MUST be copied
+  word-for-word from the EXACT SCRIPTURE above (a continuous part of it is fine). The same words
+  appear in that shot's voiceover. Do not quote any other verse.
+- character_sheet: one detailed, reusable visual description per main character
+  (species/age, colours, clothing, distinctive features) for visual consistency.
+- veo_prompt: fully self-contained (Veo has no memory between clips): repeat the full character
+  description(s), describe setting, action, camera move, lighting, mood, ambient sound, and end
+  with: "{STYLE}. No text, no subtitles, no dialogue, no speech."
+- Respectful depiction: Jesus/shepherd figures kind and reverent; no gore.
+- transition_out: how to cut into the NEXT shot, one of {TRANSITIONS} (last shot: "none").
+  Use fadewhite for flashbacks/light moments, smooth*/zoomin for energy, dissolve for emotion.
+- keywords: 1-3 words from that shot's voiceover to highlight in gold captions.
+{fix}
+Return JSON:
+{{"title": str (<60 chars, emotional, include a keyword like Jesus/God/Bible),
+  "description": str (2-3 lines, no hashtags), "hashtags": [3-5 str, include "#shorts"],
+  "tags": [8-12 str], "pinned_comment": str,
+  "character_sheets": [{{"name": str, "description": str}}],
+  "quote": {{"text": str, "ref": "{verse['reference']}"}},
+  "shots": [{{"voiceover": str, "veo_prompt": str, "keywords": [str], "transition_out": str}}]}}"""
+    return gemini.generate_json(prompt, temperature=0.85)
+
+
+def validate(script, verse):
+    errs = []
+    shots = script.get("shots", [])
+    if len(shots) != config.SHOTS:
+        errs.append(f"need exactly {config.SHOTS} shots, got {len(shots)}")
+    words = sum(len(s.get("voiceover", "").split()) for s in shots)
+    if not 75 <= words <= 135:
+        errs.append(f"total voiceover is {words} words; must be 85-125")
+    for i, s in enumerate(shots):
+        n = len(s.get("voiceover", "").split())
+        if n < 4 or n > 24:
+            errs.append(f"shot {i+1} voiceover has {n} words; must be 6-20")
+        if len(s.get("veo_prompt", "")) < 150:
+            errs.append(f"shot {i+1} veo_prompt too short; make it fully self-contained")
+        t = s.get("transition_out", "none")
+        if i < len(shots) - 1 and t not in TRANSITIONS:
+            errs.append(f"shot {i+1} transition_out '{t}' not allowed")
+    q = script.get("quote", {}).get("text", "")
+    if verse.get("verified"):
+        if not bible.quote_matches(q, verse["text"]):
+            errs.append(f'quote "{q}" is not word-for-word from the Scripture text given')
+        if q and not any(bible.quote_matches(q, s.get("voiceover", ""), 0.9) or
+                         bible.norm(q) in bible.norm(s.get("voiceover", "")) for s in shots):
+            errs.append("the quoted words must appear exactly in one shot's voiceover")
+    if len(script.get("title", "")) > 70:
+        errs.append("title too long")
+    return errs
+
+
+def make_plan(recent, feedback):
+    trend_list = trends.trending()
+    idea = choose_idea(trend_list, recent, feedback)
+    v = bible.fetch(idea["verse_ref"])
+    verse = {"reference": idea["verse_ref"], "text": "", "verified": False}
+    if v:
+        verse = {**v, "verified": True}
+    errors = None
+    for _ in range(4):
+        script = write_script(idea, verse, errors)
+        errors = validate(script, verse)
+        if not errors:
+            break
+    return {"idea": idea, "verse": verse, "script": script, "trends": trend_list[:8],
+            "validation_errors": errors or []}

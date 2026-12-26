@@ -1,0 +1,52 @@
+name: Poll Telegram
+on:
+  schedule:
+    - cron: "*/30 * * * *"   # every 30 min (free-tier friendly). Public repo? use */10
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: yt-agent
+  cancel-in-progress: false
+jobs:
+  poll:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+      YOUTUBE_PRIVACY: ${{ vars.YOUTUBE_PRIVACY }}
+      KOKORO_VOICE: ${{ vars.KOKORO_VOICE }}
+      KOKORO_DIR: ${{ github.workspace }}/.kokoro
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q requests
+      - id: poll
+        run: python -m agent.main poll
+      - name: Save state after poll
+        if: always()
+        run: .github/workflows/_commit.sh poll
+      - if: steps.poll.outputs.next == 'build' || steps.poll.outputs.next == 'publish'
+        uses: actions/cache@v4
+        with:
+          path: .kokoro
+          key: kokoro-v1.0
+      - if: steps.poll.outputs.next == 'build' || steps.poll.outputs.next == 'publish'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg libsndfile1 >/dev/null
+          pip install -q -r requirements.txt
+      - if: steps.poll.outputs.next == 'build'
+        run: python -m agent.main build
+      - if: steps.poll.outputs.next == 'publish'
+        run: python -m agent.main publish
+      - name: Save state after build/publish
+        if: always() && (steps.poll.outputs.next == 'build' || steps.poll.outputs.next == 'publish')
+        run: .github/workflows/_commit.sh ${{ steps.poll.outputs.next }}
