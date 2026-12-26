@@ -36,8 +36,9 @@ def send_plan(ep):
     for i, s in enumerate(sc["shots"]):
         tg.send(f"🎥 <b>Shot {i + 1}/{len(sc['shots'])}</b>: paste into Gemini → Video (Veo), 9:16\n\n"
                 f"<code>{esc(s['veo_prompt'])}</code>")
-    tg.send("👉 Generate each shot in the Gemini app (portrait 9:16), then send me the "
-            f"<b>{len(sc['shots'])} clips in order</b> (as videos, one by one).\n"
+    tg.send("👉 In the Gemini app choose <b>Videos</b>, portrait 9:16. Send me either "
+            f"<b>{len(sc['shots'])} clips in order</b>, or <b>one long full-story video</b> (25 s+), "
+            "which I'll use as the whole Short.\n"
             "Commands: /status · /resetclips · /new (different idea)")
 
 
@@ -146,7 +147,15 @@ def do_poll():
             if media.get("file_size", 0) > 20_000_000:
                 tg.send("⚠️ That clip is over 20 MB (Telegram bot limit). Send it as a normal video so Telegram compresses it.")
                 continue
+            if media.get("duration", 0) >= 25 and not ep["clips"]:
+                ep["clips"], ep["mode"], ep["status"] = [media["file_id"]], "full", "building"
+                tg.send(f"✅ Got a full-story video ({media.get('duration')}s). I'll use it as the whole Short "
+                        "and add voiceover, captions and music now…")
+                next_action = "build"
+                state.save_ep(ep)
+                continue
             ep["clips"].append(media["file_id"])
+            ep["mode"] = "shots"
             got = len(ep["clips"])
             if got >= need:
                 ep["clips"] = ep["clips"][:need]
@@ -175,7 +184,10 @@ def render(ep):
     work = config.WORK / ep["id"]
     work.mkdir(parents=True, exist_ok=True)
     clips = [tg.download(fid, work / f"clip_{i}.mp4") for i, fid in enumerate(ep["clips"])]
-    out, dur = editor.build(ep, clips, work)
+    if ep.get("mode") == "full" or len(clips) == 1:
+        out, dur = editor.build_full(ep, clips[0], work)
+    else:
+        out, dur = editor.build(ep, clips, work)
     return out, dur
 
 

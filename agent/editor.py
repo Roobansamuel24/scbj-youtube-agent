@@ -178,3 +178,60 @@ def build(ep, clip_paths, work: Path):
         if out.stat().st_size / 1e6 <= MAX_MB:
             break
     return out, total
+
+
+def build_full(ep, clip, work: Path):
+    """One long Veo video that already tells the whole story: lay narration, captions and music over it."""
+    work.mkdir(parents=True, exist_ok=True)
+    script = ep["script"]
+    shots = script["shots"]
+    n = len(shots)
+    V, has_audio = probe(clip)
+    durs = []
+    for i, s in enumerate(shots):
+        durs.append(voice.narrate(s["voiceover"], work / f"vo_{i}.wav"))
+    need = sum(durs) + 0.5 * n + 1.8          # narration + minimum breathing room + end card
+    f = min(max(need / V, 1.0), 1.3)          # slow the video a little only if narration is longer
+    total = max(V * f, need)
+    total = min(total, 59.0)
+    # spread lines evenly across the video so they follow the story order
+    gap = max(0.35, (total - 1.8 - sum(durs)) / n)
+    timing, t = [], 0.6 if gap > 0.6 else 0.35
+    for i, d in enumerate(shots):
+        timing.append({"start": t - 0.3, "len": durs[i] + gap, "vo": str(work / f"vo_{i}.wav"),
+                       "vo_dur": durs[i], "vo_start": t})
+        t += durs[i] + gap
+    write_ass(work / "captions.ass", shots, timing, script.get("quote", {}), total)
+    mus = music.pick_or_make(total + 1, work / "music.wav")
+    fontsdir = str((config.ASSETS / "fonts").resolve())
+    inputs = ["-i", str(clip)]
+    fc = [f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},"
+          f"setpts={f:.4f}*PTS,tpad=stop_mode=clone:stop_duration=5,trim=duration={total:.3f},setsar=1,"
+          f"eq=contrast=1.04:saturation=1.06,vignette=PI/6,noise=alls=3:allf=t,"
+          f"subtitles=captions.ass:fontsdir='{fontsdir}',format=yuv420p[v]"]
+    labels = []
+    for i, tm in enumerate(timing):
+        inputs += ["-i", tm["vo"]]
+        ms = int(tm["vo_start"] * 1000)
+        fc.append(f"[{i + 1}:a]aresample=44100,pan=stereo|c0=c0|c1=c0,adelay={ms}|{ms}[vo{i}]")
+        labels.append(f"[vo{i}]")
+    k = n + 1
+    if has_audio:
+        fc.append(f"[0:a]aresample=44100,aformat=channel_layouts=stereo,atempo={1 / f:.4f},volume=0.25,"
+                  f"apad,atrim=duration={total:.3f}[amb]")
+        labels.append("[amb]")
+    inputs += ["-stream_loop", "-1", "-i", str(mus)]
+    fc.append(f"[{k}:a]aresample=44100,aformat=channel_layouts=stereo,volume=0.14,"
+              f"atrim=duration={total:.3f},afade=t=out:st={max(0, total - 2.5):.2f}:d=2.5[mu]")
+    labels.append("[mu]")
+    fc.append(f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0:duration=longest,"
+              f"atrim=duration={total:.3f},loudnorm=I=-14:TP=-1.5:LRA=11[a]")
+    out = work / "final.mp4"
+    for vbit in ("2.8M", "2.0M", "1.5M"):
+        run(["ffmpeg", "-y", *inputs, "-filter_complex", ";".join(fc), "-map", "[v]", "-map", "[a]",
+             "-c:v", "libx264", "-preset", "medium", "-b:v", vbit, "-maxrate", "3.4M", "-bufsize", "6M",
+             "-profile:v", "high", "-r", str(FPS), "-c:a", "aac", "-b:a", "160k", "-ar", "44100",
+             "-movflags", "+faststart", "-t", f"{total:.3f}", str(out)], cwd=work)
+        if out.stat().st_size / 1e6 <= MAX_MB:
+            break
+    return out, total
