@@ -1,0 +1,118 @@
+{
+  "id": "20261226-0747",
+  "status": "awaiting_clips",
+  "created": "2026-12-26T07:47:49+00:00",
+  "clips": [],
+  "idea": {
+    "topic": "Letting Go of the Past Year's Regrets",
+    "angle": "A weary little creature dragging a heavy pack of past mistakes through the winter snow discovers Jesus isn't demanding a perfect new year, but offering a completely clean slate.",
+    "verse_ref": "Lamentations 3:22-23",
+    "trend_fit": "Capitalizes on late-December emotional fatigue and New Year reflection trends by using the viral, heartwarming 'weary animated animal relieved of an impossible burden' visual trope.",
+    "characters": [
+      "Barnaby (a tiny, scruffy lamb carrying a heavy, oversized satchel)",
+      "The Shepherd (compassionate, warm hands and gentle glowing presence)"
+    ]
+  },
+  "verse": {
+    "reference": "Lamentations 3:22-23",
+    "text": "It is because of Yahweh’s loving kindnesses that we are not consumed, because his compassion doesn’t fail. They are new every morning. Great is your faithfulness.",
+    "verified": true
+  },
+  "script": {
+    "title": "Let Go of Your Past: Jesus Gives You a Clean Slate",
+    "description": "If you are carrying the heavy weight of last year's regrets, remember that God's grace is bigger than your mistakes.\nStep into this new season knowing Jesus offers you forgiveness, peace, and a fresh start today.",
+    "hashtags": [
+      "#shorts",
+      "#Jesus",
+      "#Faith",
+      "#NewYear",
+      "#GodsGrace"
+    ],
+    "tags": [
+      "Jesus",
+      "God",
+      "Faith",
+      "Bible",
+      "New Year Motivation",
+      "Christian Shorts",
+      "Forgiveness",
+      "Lamentations 3 22 23",
+      "Hope",
+      "Return to God"
+    ],
+    "pinned_comment": "Which regret are you trusting Jesus to take from you today? Type 'Amen' below and let His grace renew your heart! ❤️✨",
+    "character_sheets": [
+      {
+        "name": "Barnaby",
+        "description": "A tiny, scruffy lamb with curly off-white wool, soft oversized floppy ears, big expressive dark amber eyes, wearing a small patched knit red scarf around his neck, carrying a heavy dark brown leather satchel."
+      },
+      {
+        "name": "The Shepherd",
+        "description": "A tall, comforting figure wearing soft woven cream and tan robes, surrounded by a warm, radiant glowing atmosphere, with gentle caring hands that convey divine love and grace without revealing distinct facial features."
+      }
+    ],
+    "quote": {
+      "text": "his compassion doesn’t fail. They are new every morning. Great is your faithfulness.",
+      "ref": "Lamentations 3:22-23"
+    },
+    "shots": [
+      {
+        "voiceover": "Are you dragging the heavy weight of last year's regrets into this brand new season?",
+        "veo_prompt": "A tiny, scruffy lamb named Barnaby with curly off-white wool, soft oversized floppy ears, big expressive dark amber eyes, wearing a patched knit red scarf, trudging painfully through deep winter snow drift. He is dragging a massive, dark brown leather satchel behind him. Camera pans slowly at low angle alongside the lamb as cold wind blows. Moody winter atmosphere, soft snow falling, quiet howling wind audio ambience. Pixar-style 3D animation, cinematic lighting, soft volumetric light, shallow depth of field, highly detailed fur and fabric, expressive eyes, warm color grade, main subject centered in frame, vertical 9:16. No text, no subtitles, no dialogue, no speech.",
+        "keywords": [
+          "heavy weight",
+          "regrets"
+        ],
+        "transition_out": "dissolve"
+      },
+      {
+        "voiceover": "You tried so hard to do everything right, yet the guilt still feels far too heavy.",
+        "veo_prompt": "A tiny, scruffy lamb named Barnaby with curly off-white wool, soft oversized floppy ears, big expressive dark amber eyes, wearing a patched knit red scarf, collapsing exhausted into the cold white snow. Close-up shot focusing on the lamb's sorrowful face and the bulging leather satchel lying next to him. Twilight shadows, icy blue winter tones, quiet crunching snow audio ambience. Pixar-style 3D animation, cinematic lighting, soft volumetric light, shallow depth of field, highly detailed fur and fabric, expressive eyes, warm color grade, main subject centered in frame, vertical 9:16. No text, no subtitles, no dialogue, no speech.",
+        "keywords": [
+          "guilt",
+          "heavy"
+        ],
+        "transition_out": "hblur"
+      },
+      {
+        "voiceover": "But Jesus isn't demanding a perfect past—He is inviting you into His gentle presence right now.",
+        "veo_prompt": "A tall, gentle figure named The Shepherd wearing soft woven cream and tan robes, with warm glowing radiant light surrounding his kind hands, kneels softly down in the snowy forest next to Barnaby, a tiny scruffy lamb with curly off-white wool and big expressive dark amber eyes wearing a patched red scarf. The Shepherd reaches out gently to touch the lamb's head. Camera slowly zooms in. Warm golden rays break through winter trees, peaceful ambient wind chimes audio. Pixar-style 3D animation, cinematic lighting, soft volumetric light, shallow depth of field, highly detailed fur and fabric, expressive eyes, warm color grade, main subject centered in frame, vertical 9:16. No text, no subtitles, no dialogue, no speech.",
+        "keywords": [
+          "Jesus",
+          "gentle presence"
+        ],
+        "transition_out": "fadewhite"
+      },
+      {
+        "voiceover": "The Bible reminds us, \"his compassion doesn’t fail. They are new every morning. Great is your faithfulness.\"",
+        "veo_prompt": "A tall, gentle figure named The Shepherd with warm glowing hands softly unbuckles the heavy leather satchel from Barnaby, a tiny scruffy lamb with curly off-white wool and expressive dark amber eyes wearing a patched red scarf. As the strap slips off, golden light emanates from beneath the satchel, dissolving its heavy weight into sparkling golden dust. Medium shot, slow motion pull back, gentle humming warmth audio ambience. Pixar-style 3D animation, cinematic lighting, soft volumetric light, shallow depth of field, highly detailed fur and fabric, expressive eyes, warm color grade, main subject centered in frame, vertical 9:16. No text, no subtitles, no dialogue, no speech.",
+        "keywords": [
+          "compassion",
+          "new every morning"
+        ],
+        "transition_out": "dissolve"
+      },
+      {
+        "voiceover": "He lifts your heavy burdens away, giving you a completely clean slate and fresh hope today.",
+        "veo_prompt": "Barnaby, a tiny scruffy lamb with curly off-white wool, floppy ears, and big joyful dark amber eyes wearing a patched red scarf, leaps happily in the glittering snow, completely free of any heavy burden. Golden sunrise illuminates the forest as snow melts into green grass beneath his paws. Dynamic low-angle tilt shot following the lamb's joyful movement, cheerful ambient outdoor nature sound. Pixar-style 3D animation, cinematic lighting, soft volumetric light, shallow depth of field, highly detailed fur and fabric, expressive eyes, warm color grade, main subject centered in frame, vertical 9:16. No text, no subtitles, no dialogue, no speech.",
+        "keywords": [
+          "clean slate",
+          "fresh hope"
+        ],
+        "transition_out": "smoothup"
+      },
+      {
+        "voiceover": "Leave your past at Jesus' feet. Comment 'Amen' if you're ready, and share this with a friend.",
+        "veo_prompt": "Barnaby, a tiny scruffy lamb with curly off-white wool wearing a patched red scarf, walks happily side-by-side with The Shepherd, a tall figure in soft cream robes radiating warm gentle light. They walk away from the snow into a beautiful, sunlit meadow filled with vibrant blooming spring flowers. Camera slowly tracks backward in front of them as radiant light fills the screen, uplifting acoustic ambient pad audio. Pixar-style 3D animation, cinematic lighting, soft volumetric light, shallow depth of field, highly detailed fur and fabric, expressive eyes, warm color grade, main subject centered in frame, vertical 9:16. No text, no subtitles, no dialogue, no speech.",
+        "keywords": [
+          "Jesus' feet",
+          "Amen"
+        ],
+        "transition_out": "none"
+      }
+    ]
+  },
+  "trends": [],
+  "validation_errors": [],
+  "updated": "2026-12-26T07:47:49+00:00"
+}
