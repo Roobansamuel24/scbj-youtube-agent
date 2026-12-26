@@ -255,6 +255,7 @@ def main():
         sys.exit(1)
     try:
         {"plan": do_plan, "poll": do_poll, "build": do_build, "publish": do_publish,
+     "ytcheck": lambda: __import__("agent.youtube", fromlist=["check"]).check(),
      "captions": lambda: send_captions(state.load_ep(state.load()["current"])["script"])}[cmd]()
     except Exception as e:
         traceback.print_exc()

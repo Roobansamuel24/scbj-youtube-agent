@@ -50,3 +50,27 @@ def upload(path, script):
         except Exception as e:
             print("comment failed:", e)
     return vid
+
+
+def check():
+    """Sign in and report which channel the token belongs to (uploads nothing)."""
+    from . import telegram as tg
+    missing = [n for n, v in [("SCBJ_YT_CLIENT_ID", config.YT_CLIENT_ID), ("SCBJ_YT_CLIENT_SECRET", config.YT_CLIENT_SECRET),
+                              ("SCBJ_YT_REFRESH_TOKEN", config.YT_REFRESH_TOKEN), ("SCBJ_YOUTUBE_API_KEY", config.YOUTUBE_API_KEY)] if not v]
+    if missing:
+        print("missing secrets:", ", ".join(missing))
+    tok = access_token()
+    r = requests.get("https://www.googleapis.com/youtube/v3/channels", timeout=30,
+                     params={"part": "snippet,statistics", "mine": "true"},
+                     headers={"Authorization": f"Bearer {tok}"})
+    r.raise_for_status()
+    items = r.json().get("items", [])
+    if not items:
+        raise RuntimeError("Signed in, but this Google account has no YouTube channel. Re-do the Playground step and pick the channel.")
+    ch = items[0]
+    msg = (f"✅ YouTube connected: <b>{tg.esc(ch['snippet']['title'])}</b> "
+           f"({ch['statistics'].get('subscriberCount', '?')} subscribers). Approve will now upload automatically.")
+    if missing:
+        msg += "\n⚠️ Still missing: " + ", ".join(missing)
+    print(msg)
+    tg.send(msg)
