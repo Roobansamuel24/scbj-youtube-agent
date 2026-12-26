@@ -26,6 +26,12 @@ def probe(path):
     return float(j["format"]["duration"]), any(s["codec_type"] == "audio" for s in j.get("streams", []))
 
 
+def outro_fx(T):
+    """From time T: blur and darken the last scene so the outro text stands out."""
+    return (f"gblur=sigma=18:enable='gte(t,{T:.2f})',"
+            f"eq=brightness=-0.18:saturation=0.85:enable='gte(t,{T:.2f})'")
+
+
 def xf_dur(t):
     return XF.get(t, 0.45)
 
@@ -62,7 +68,11 @@ WrapStyle: 0
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Cap,Inter,94,&H00FFFFFF,&H00FFFFFF,&H00140E0A,&H96000000,-1,0,0,0,100,100,0,0,1,5,3,2,60,60,520,1
 Style: Ref,Inter,48,&H0063C0F2,&H0063C0F2,&H00140E0A,&H96000000,-1,0,0,0,100,100,2,0,1,3,2,2,60,60,420,1
-Style: End,Inter,42,&H00F0FAFF,&H00F0FAFF,&H00140E0A,&H96000000,-1,0,0,0,100,100,8,0,1,3,2,8,60,60,560,1
+Style: Mark,Inter,36,&H50FFFFFF,&H50FFFFFF,&H80000000,&H00000000,-1,0,0,0,100,100,1,0,1,2,0,7,56,56,150,1
+Style: OutName,Inter,84,&H00FFFFFF,&H00FFFFFF,&H00140E0A,&H96000000,-1,0,0,0,100,100,1,0,1,4,3,5,60,60,0,1
+Style: OutHandle,Inter,50,&H0063C0F2,&H0063C0F2,&H00140E0A,&H96000000,-1,0,0,0,100,100,1,0,1,3,2,5,60,60,0,1
+Style: OutBtn,Inter,52,&H00FFFFFF,&H00FFFFFF,&H001E1ED9,&H001E1ED9,-1,0,0,0,100,100,2,0,3,18,0,5,60,60,0,1
+Style: OutTag,Inter,40,&H00F0FAFF,&H00F0FAFF,&H00140E0A,&H96000000,0,0,0,0,100,100,0,0,1,2,2,5,90,90,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -86,8 +96,17 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         if qn and qn[:40] in vn:
             ev.append(f"Dialogue: 0,{ts(tm['vo_start'])},{ts(tm['vo_start'] + tm['vo_dur'] + 0.4)},Ref,,0,0,0,,"
                       r"{\fad(300,200)}— " + ass_escape(quote.get("ref", "")) + " —")
-    name = config.CHANNEL_NAME.upper()
-    ev.append(f"Dialogue: 0,{ts(total - 2.6)},{ts(total)},End,,0,0,0,," r"{\fad(400,0)}" + name)
+    main_end = total - config.OUTRO_SECONDS
+    ev.append(f"Dialogue: 0,{ts(0)},{ts(main_end)},Mark,,0,0,0,,{ass_escape(config.CHANNEL_HANDLE)}")
+    o = main_end + 0.15
+    ev.append(f"Dialogue: 2,{ts(o)},{ts(total)},OutName,,0,0,0,," r"{\pos(540,800)\fad(350,0)}"
+              + ass_escape(config.CHANNEL_NAME))
+    ev.append(f"Dialogue: 2,{ts(o + 0.25)},{ts(total)},OutHandle,,0,0,0,," r"{\pos(540,900)\fad(350,0)}"
+              + ass_escape(config.CHANNEL_HANDLE))
+    ev.append(f"Dialogue: 2,{ts(o + 0.6)},{ts(total)},OutBtn,,0,0,0,,"
+              r"{\pos(540,1060)\fad(250,0)\fscx70\fscy70\t(0,200,\fscx100\fscy100)}  SUBSCRIBE  ")
+    ev.append(f"Dialogue: 2,{ts(o + 0.9)},{ts(total)},OutTag,,0,0,0,," r"{\pos(540,1230)\fad(400,0)}"
+              + ass_escape(config.TAGLINE))
     Path(path).write_text(head + "\n".join(ev) + "\n", encoding="utf-8")
 
 
@@ -112,7 +131,7 @@ def build(ep, clip_paths, work: Path):
         L = lead + d + 0.45 + (1.8 if i == n - 1 else 0)
         timing.append({"start": start, "len": L, "vo": str(vo), "vo_dur": d, "vo_start": start + lead})
         start += L
-    total = start
+    total = start + config.OUTRO_SECONDS
 
     # 2) normalise each clip to 1080x1920@30 with exactly the needed length (+ overlap)
     for i, (clip, tm) in enumerate(zip(clip_paths, timing)):
@@ -147,8 +166,10 @@ def build(ep, clip_paths, work: Path):
         fc.append(f"{last}[{i + 1}:v]xfade=transition={trans[i]}:duration={xfs[i]:.2f}:offset={offset:.3f}{out}")
         last = out
     fontsdir = str((config.ASSETS / "fonts").resolve())
-    fc.append(f"{last}eq=contrast=1.04:saturation=1.06,vignette=PI/6,noise=alls=3:allf=t,"
-              f"subtitles=captions.ass:fontsdir='{fontsdir}',trim=duration={total:.3f},format=yuv420p[v]")
+    T = total - config.OUTRO_SECONDS
+    fc.append(f"{last}tpad=stop_mode=clone:stop_duration={config.OUTRO_SECONDS + 1:.2f},"
+              f"eq=contrast=1.04:saturation=1.06,vignette=PI/6,noise=alls=3:allf=t,"
+              f"{outro_fx(T)},subtitles=captions.ass:fontsdir='{fontsdir}',trim=duration={total:.3f},format=yuv420p[v]")
     a_labels = []
     for i, tm in enumerate(timing):
         inputs += ["-i", tm["vo"]]
@@ -193,9 +214,11 @@ def build_full(ep, clip, work: Path):
     need = sum(durs) + 0.5 * n + 1.8          # narration + minimum breathing room + end card
     f = min(max(need / V, 1.0), 1.3)          # slow the video a little only if narration is longer
     total = max(V * f, need)
-    total = min(total, 59.0)
+    total = min(total, 59.0 - config.OUTRO_SECONDS)
+    T = total
+    total += config.OUTRO_SECONDS
     # spread lines evenly across the video so they follow the story order
-    gap = max(0.35, (total - 1.8 - sum(durs)) / n)
+    gap = max(0.35, (T - 1.0 - sum(durs)) / n)
     timing, t = [], 0.6 if gap > 0.6 else 0.35
     for i, d in enumerate(shots):
         timing.append({"start": t - 0.3, "len": durs[i] + gap, "vo": str(work / f"vo_{i}.wav"),
@@ -206,8 +229,8 @@ def build_full(ep, clip, work: Path):
     fontsdir = str((config.ASSETS / "fonts").resolve())
     inputs = ["-i", str(clip)]
     fc = [f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},"
-          f"setpts={f:.4f}*PTS,tpad=stop_mode=clone:stop_duration=5,trim=duration={total:.3f},setsar=1,"
-          f"eq=contrast=1.04:saturation=1.06,vignette=PI/6,noise=alls=3:allf=t,"
+          f"setpts={f:.4f}*PTS,tpad=stop_mode=clone:stop_duration=9,trim=duration={total:.3f},setsar=1,"
+          f"eq=contrast=1.04:saturation=1.06,vignette=PI/6,noise=alls=3:allf=t,{outro_fx(T)},"
           f"subtitles=captions.ass:fontsdir='{fontsdir}',format=yuv420p[v]"]
     labels = []
     for i, tm in enumerate(timing):
