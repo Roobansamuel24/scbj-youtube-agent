@@ -24,7 +24,7 @@ YT_CLIENT_SECRET = env("YT_CLIENT_SECRET")
 YT_REFRESH_TOKEN = env("YT_REFRESH_TOKEN")
 
 # Settings (GitHub "variables"; all optional)
-GEMINI_MODEL = env("GEMINI_MODEL", "gemini-2.5-flash")
+GEMINI_MODEL = env("GEMINI_MODEL")  # optional override; otherwise auto-picked
 SHOTS = int(env("SHOTS", "6"))
 KOKORO_VOICE = env("KOKORO_VOICE", "af_heart")
 KOKORO_SPEED = float(env("KOKORO_SPEED", "0.92"))
