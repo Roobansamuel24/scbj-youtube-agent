@@ -78,10 +78,11 @@ WrapStyle: 0
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Cap,Inter,94,&H00FFFFFF,&H00FFFFFF,&H00140E0A,&H96000000,-1,0,0,0,100,100,0,0,1,5,3,2,60,60,520,1
 Style: Ref,Inter,48,&H0063C0F2,&H0063C0F2,&H00140E0A,&H96000000,-1,0,0,0,100,100,2,0,1,3,2,2,60,60,420,1
-Style: Mark,Inter,36,&H50FFFFFF,&H50FFFFFF,&H80000000,&H00000000,-1,0,0,0,100,100,1,0,1,2,0,7,56,56,150,1
+Style: Mark,Inter,34,&H50FFFFFF,&H50FFFFFF,&H80000000,&H00000000,-1,0,0,0,100,100,1,0,1,2,0,8,56,56,215,1
 Style: OutName,Inter,84,&H00FFFFFF,&H00FFFFFF,&H00140E0A,&H96000000,-1,0,0,0,100,100,1,0,1,4,3,5,60,60,0,1
 Style: OutHandle,Inter,50,&H0063C0F2,&H0063C0F2,&H00140E0A,&H96000000,-1,0,0,0,100,100,1,0,1,3,2,5,60,60,0,1
-Style: OutBtn,Inter,52,&H00FFFFFF,&H00FFFFFF,&H001E1ED9,&H001E1ED9,-1,0,0,0,100,100,2,0,3,18,0,5,60,60,0,1
+Style: OutBtn,Inter,46,&H00140E0A,&H00140E0A,&H0063C0F2,&H0063C0F2,-1,0,0,0,100,100,2,0,3,20,0,5,60,60,0,1
+Style: OutSub,Inter,36,&H00E6F0F5,&H00E6F0F5,&H00140E0A,&H96000000,0,0,0,0,100,100,1,0,1,2,2,5,60,60,0,1
 Style: OutTag,Inter,40,&H00F0FAFF,&H00F0FAFF,&H00140E0A,&H96000000,0,0,0,0,100,100,0,0,1,2,2,5,90,90,0,1
 
 [Events]
@@ -112,7 +113,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     ev.append(f"Dialogue: 2,{ts(o + 1.0)},{ts(total)},OutHandle,,0,0,0,," r"{\pos(540,1200)\fad(350,0)}"
               + ass_escape(config.CHANNEL_HANDLE))
     ev.append(f"Dialogue: 2,{ts(o + 1.35)},{ts(total)},OutBtn,,0,0,0,,"
-              r"{\pos(540,1340)\fad(250,0)\fscx70\fscy70\t(0,220,\fscx100\fscy100)}  SUBSCRIBE  ")
+              r"{\pos(540,1375)\fad(250,0)\fscx70\fscy70\t(0,220,\fscx100\fscy100)}  " + ass_escape(config.OUTRO_CTA) + "  ")
+    ev.append(f"Dialogue: 2,{ts(o + 1.15)},{ts(total)},OutSub,,0,0,0,," r"{\pos(540,1262)\fad(350,0)}"
+              + ass_escape(config.OUTRO_PLATFORMS))
     Path(path).write_text(head + "\n".join(ev) + "\n", encoding="utf-8")
 
 

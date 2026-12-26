@@ -36,4 +36,6 @@ BIBLE_TRANSLATION = env("BIBLE_TRANSLATION", "web")   # World English Bible: pub
 CHANNEL_NAME = env("CHANNEL_NAME", "Still Coming Back Jesus")
 CHANNEL_HANDLE = env("CHANNEL_HANDLE", "@StillComingBackJesus")
 OUTRO_SECONDS = float(env("OUTRO_SECONDS", "4.0"))
+OUTRO_CTA = env("OUTRO_CTA", "FOLLOW FOR DAILY HOPE")
+OUTRO_PLATFORMS = env("OUTRO_PLATFORMS", "on YouTube & Instagram")
 TAGLINE = env("TAGLINE", "No matter how far you've gone, Jesus is calling you back.")
