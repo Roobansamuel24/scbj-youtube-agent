@@ -222,7 +222,8 @@ def do_publish():
     except Exception:
         path, _ = render(ep)
     if not (config.YT_CLIENT_ID and config.YT_REFRESH_TOKEN):
-        tg.send("✅ Approved. YouTube posting isn't set up yet, so please upload the preview above in the YouTube app.")
+        tg.send("✅ Approved. YouTube posting isn't set up yet, so upload the preview above yourself. "
+                "Copy-ready captions below 👇")
         ep["status"] = "posted_manually"
     else:
         vid = youtube.upload(path, ep["script"])
@@ -233,7 +234,17 @@ def do_publish():
                     "(or set YOUTUBE_PRIVACY=public once your API project is verified).")
         tg.send(f"🚀 Uploaded! https://youtube.com/shorts/{vid}{note}\n"
                 f"📌 Pin this comment: {esc(ep['script'].get('pinned_comment', ''))}")
+    send_captions(ep["script"])
     state.save_ep(ep)
+
+
+def send_captions(sc):
+    from . import captions
+    t, d = captions.youtube(sc)
+    tg.send(f"▶️ <b>YouTube title</b>\n<code>{esc(t)}</code>")
+    tg.send(f"▶️ <b>YouTube description</b>\n<code>{esc(d)}</code>")
+    tg.send(f"📸 <b>Instagram caption</b>\n<code>{esc(captions.instagram(sc))}</code>")
+    tg.send(f"📌 <b>Pin this comment (both apps)</b>\n<code>{esc(sc.get('pinned_comment', ''))}</code>")
 
 
 def main():
@@ -243,7 +254,8 @@ def main():
               "variables > Actions > Secrets tab > 'New repository secret' (not Variables/Environments).")
         sys.exit(1)
     try:
-        {"plan": do_plan, "poll": do_poll, "build": do_build, "publish": do_publish}[cmd]()
+        {"plan": do_plan, "poll": do_poll, "build": do_build, "publish": do_publish,
+     "captions": lambda: send_captions(state.load_ep(state.load()["current"])["script"])}[cmd]()
     except Exception as e:
         traceback.print_exc()
         try:
