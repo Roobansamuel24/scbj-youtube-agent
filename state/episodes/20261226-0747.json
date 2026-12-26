@@ -1,6 +1,6 @@
 {
   "id": "20261226-0747",
-  "status": "building",
+  "status": "awaiting_approval",
   "created": "2026-12-26T07:47:49+00:00",
   "clips": [
     "BAACAgUAAxkBAAMXay93zm7oVHHNyWxP9qI-xOqj_JkAAscmAAJMuoFVVcXjAylEsbw9BA"
@@ -116,7 +116,7 @@
   },
   "trends": [],
   "validation_errors": [],
-  "updated": "2026-12-26T08:38:54+00:00",
+  "updated": "2026-12-26T09:11:26+00:00",
   "mode": "full",
-  "preview_file_id": "BAACAgUAAxkDAAMday99HqfyRGwu23FP0AvsdUhJZSMAAs8mAAJMuoFVlOXGpgcrhEE9BA"
+  "preview_file_id": "BAACAgUAAxkDAAMeay-EvlItFEZb34T82pxSG-gEgG4AAt4mAAJMuoFVVnEifB6LHuY9BA"
 }
