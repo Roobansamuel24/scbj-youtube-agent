@@ -222,6 +222,10 @@ def do_publish():
 
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "poll"
+    if not config.TELEGRAM_BOT_TOKEN:
+        print("::error::TELEGRAM_BOT_TOKEN secret is empty. Add it under Settings > Secrets and "
+              "variables > Actions > Secrets tab > 'New repository secret' (not Variables/Environments).")
+        sys.exit(1)
     try:
         {"plan": do_plan, "poll": do_poll, "build": do_build, "publish": do_publish}[cmd]()
     except Exception as e:
