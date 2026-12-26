@@ -4,7 +4,7 @@ import json
 import re
 import subprocess
 from pathlib import Path
-from . import config, voice, music
+from . import config, voice, music, outro
 
 W, H, FPS = 1080, 1920, 30
 XF = {"fadewhite": 0.35, "fadeblack": 0.5, "dissolve": 0.8, "fade": 0.6}
@@ -30,6 +30,16 @@ def outro_fx(T):
     """From time T: blur and darken the last scene so the outro text stands out."""
     return (f"gblur=sigma=18:enable='gte(t,{T:.2f})',"
             f"eq=brightness=-0.18:saturation=0.85:enable='gte(t,{T:.2f})'")
+
+
+def overlay_outro(inputs, fc, src_label, T, work):
+    """Overlay the animated logo outro starting at time T. Returns the new video label."""
+    pattern = outro.render(work.parent / "_outro_frames")
+    inputs += ["-framerate", str(FPS), "-i", str(pattern)]
+    k = sum(1 for x in inputs if x == "-i") - 1
+    fc.append(f"[{k}:v]format=rgba,setpts=PTS-STARTPTS+{T:.3f}/TB[lg]")
+    fc.append(f"{src_label}[lg]overlay=0:0:eof_action=pass:format=auto[ov]")
+    return "[ov]"
 
 
 def xf_dur(t):
@@ -98,15 +108,11 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                       r"{\fad(300,200)}— " + ass_escape(quote.get("ref", "")) + " —")
     main_end = total - config.OUTRO_SECONDS
     ev.append(f"Dialogue: 0,{ts(0)},{ts(main_end)},Mark,,0,0,0,,{ass_escape(config.CHANNEL_HANDLE)}")
-    o = main_end + 0.15
-    ev.append(f"Dialogue: 2,{ts(o)},{ts(total)},OutName,,0,0,0,," r"{\pos(540,800)\fad(350,0)}"
-              + ass_escape(config.CHANNEL_NAME))
-    ev.append(f"Dialogue: 2,{ts(o + 0.25)},{ts(total)},OutHandle,,0,0,0,," r"{\pos(540,900)\fad(350,0)}"
+    o = main_end
+    ev.append(f"Dialogue: 2,{ts(o + 1.0)},{ts(total)},OutHandle,,0,0,0,," r"{\pos(540,1200)\fad(350,0)}"
               + ass_escape(config.CHANNEL_HANDLE))
-    ev.append(f"Dialogue: 2,{ts(o + 0.6)},{ts(total)},OutBtn,,0,0,0,,"
-              r"{\pos(540,1060)\fad(250,0)\fscx70\fscy70\t(0,200,\fscx100\fscy100)}  SUBSCRIBE  ")
-    ev.append(f"Dialogue: 2,{ts(o + 0.9)},{ts(total)},OutTag,,0,0,0,," r"{\pos(540,1230)\fad(400,0)}"
-              + ass_escape(config.TAGLINE))
+    ev.append(f"Dialogue: 2,{ts(o + 1.35)},{ts(total)},OutBtn,,0,0,0,,"
+              r"{\pos(540,1340)\fad(250,0)\fscx70\fscy70\t(0,220,\fscx100\fscy100)}  SUBSCRIBE  ")
     Path(path).write_text(head + "\n".join(ev) + "\n", encoding="utf-8")
 
 
@@ -168,8 +174,7 @@ def build(ep, clip_paths, work: Path):
     fontsdir = str((config.ASSETS / "fonts").resolve())
     T = total - config.OUTRO_SECONDS
     fc.append(f"{last}tpad=stop_mode=clone:stop_duration={config.OUTRO_SECONDS + 1:.2f},"
-              f"eq=contrast=1.04:saturation=1.06,vignette=PI/6,noise=alls=3:allf=t,"
-              f"{outro_fx(T)},subtitles=captions.ass:fontsdir='{fontsdir}',trim=duration={total:.3f},format=yuv420p[v]")
+              f"eq=contrast=1.04:saturation=1.06,vignette=PI/6,noise=alls=3:allf=t,{outro_fx(T)}[pre]")
     a_labels = []
     for i, tm in enumerate(timing):
         inputs += ["-i", tm["vo"]]
@@ -188,6 +193,8 @@ def build(ep, clip_paths, work: Path):
     fc.append(f"[{k}:a]aresample=44100,aformat=channel_layouts=stereo,volume=0.16,"
               f"atrim=duration={total:.3f},afade=t=out:st={max(0, total - 2.5):.2f}:d=2.5[mu]")
     a_labels.append("[mu]")
+    ov = overlay_outro(inputs, fc, "[pre]", T, work)
+    fc.append(f"{ov}subtitles=captions.ass:fontsdir='{fontsdir}',trim=duration={total:.3f},format=yuv420p[v]")
     fc.append(f"{''.join(a_labels)}amix=inputs={len(a_labels)}:normalize=0:duration=longest,"
               f"atrim=duration={total:.3f},loudnorm=I=-14:TP=-1.5:LRA=11[a]")
     out = work / "final.mp4"
@@ -230,8 +237,7 @@ def build_full(ep, clip, work: Path):
     inputs = ["-i", str(clip)]
     fc = [f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},"
           f"setpts={f:.4f}*PTS,tpad=stop_mode=clone:stop_duration=9,trim=duration={total:.3f},setsar=1,"
-          f"eq=contrast=1.04:saturation=1.06,vignette=PI/6,noise=alls=3:allf=t,{outro_fx(T)},"
-          f"subtitles=captions.ass:fontsdir='{fontsdir}',format=yuv420p[v]"]
+          f"eq=contrast=1.04:saturation=1.06,vignette=PI/6,noise=alls=3:allf=t,{outro_fx(T)}[pre]"]
     labels = []
     for i, tm in enumerate(timing):
         inputs += ["-i", tm["vo"]]
@@ -247,6 +253,8 @@ def build_full(ep, clip, work: Path):
     fc.append(f"[{k}:a]aresample=44100,aformat=channel_layouts=stereo,volume=0.14,"
               f"atrim=duration={total:.3f},afade=t=out:st={max(0, total - 2.5):.2f}:d=2.5[mu]")
     labels.append("[mu]")
+    ov = overlay_outro(inputs, fc, "[pre]", T, work)
+    fc.append(f"{ov}subtitles=captions.ass:fontsdir='{fontsdir}',format=yuv420p[v]")
     fc.append(f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0:duration=longest,"
               f"atrim=duration={total:.3f},loudnorm=I=-14:TP=-1.5:LRA=11[a]")
     out = work / "final.mp4"

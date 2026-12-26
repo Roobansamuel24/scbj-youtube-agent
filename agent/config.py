@@ -35,5 +35,5 @@ DECLARE_SYNTHETIC = env("DECLARE_SYNTHETIC", "true").lower() == "true"
 BIBLE_TRANSLATION = env("BIBLE_TRANSLATION", "web")   # World English Bible: public domain
 CHANNEL_NAME = env("CHANNEL_NAME", "Still Coming Back Jesus")
 CHANNEL_HANDLE = env("CHANNEL_HANDLE", "@StillComingBackJesus")
-OUTRO_SECONDS = float(env("OUTRO_SECONDS", "3.2"))
+OUTRO_SECONDS = float(env("OUTRO_SECONDS", "4.0"))
 TAGLINE = env("TAGLINE", "No matter how far you've gone, Jesus is calling you back.")
