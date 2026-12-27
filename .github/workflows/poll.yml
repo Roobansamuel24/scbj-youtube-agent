@@ -1,17 +1,20 @@
 name: Poll Telegram
+# Always-on: each run stays awake ~5.5 h answering Telegram within seconds, then starts the next run.
+# The hourly schedule is only a backup in case the chain ever breaks. Free on public repos.
 on:
   schedule:
-    - cron: "*/10 * * * *"   # every 10 min (free for public repos). Private repo? use */30
+    - cron: "17 * * * *"
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: yt-agent
   cancel-in-progress: false
 jobs:
   poll:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 355
     env:
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN || secrets.SCBJ_TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID || secrets.SCBJ_TELEGRAM_CHAT_ID }}
@@ -25,30 +28,28 @@ jobs:
       YOUTUBE_PRIVACY: ${{ vars.YOUTUBE_PRIVACY }}
       DECLARE_SYNTHETIC: ${{ vars.DECLARE_SYNTHETIC }}
       KOKORO_VOICE: ${{ vars.KOKORO_VOICE }}
+      PLAN_TIME: ${{ vars.PLAN_TIME }}
+      TIMEZONE: ${{ vars.TIMEZONE }}
       KOKORO_DIR: ${{ github.workspace }}/.kokoro
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with: { python-version: "3.12" }
-      - run: pip install -q requests
-      - id: poll
-        run: python -m agent.main poll
-      - name: Save state after poll
-        if: always()
-        run: bash .github/workflows/_commit.sh poll
-      - if: steps.poll.outputs.next == 'build' || steps.poll.outputs.next == 'publish'
-        uses: actions/cache@v4
+      - uses: actions/cache@v4
         with:
           path: .kokoro
           key: kokoro-v1.0
-      - if: steps.poll.outputs.next == 'build' || steps.poll.outputs.next == 'publish'
+      - name: Install video tools
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q ffmpeg libsndfile1 fonts-inter fonts-dejavu-core >/dev/null || sudo apt-get install -y -q ffmpeg libsndfile1 fonts-dejavu-core >/dev/null
           pip install -q -r requirements.txt
-      - if: steps.poll.outputs.next == 'build'
-        run: python -m agent.main build
-      - if: steps.poll.outputs.next == 'publish'
-        run: python -m agent.main publish
-      - name: Save state after build/publish
-        if: always() && (steps.poll.outputs.next == 'build' || steps.poll.outputs.next == 'publish')
-        run: bash .github/workflows/_commit.sh ${{ steps.poll.outputs.next }}
+      - name: Stay online
+        run: python -m agent.loop
+      - name: Save state
+        if: always()
+        run: bash .github/workflows/_commit.sh loop
+      - name: Start the next run
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run poll.yml --ref main -R ${{ github.repository }}

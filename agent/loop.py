@@ -1,0 +1,62 @@
+"""Always-on mode: one GitHub Actions run stays awake for ~5.5 hours, answering Telegram within
+seconds (long-poll), building/publishing on demand and sending the daily script at PLAN_TIME.
+The workflow then starts the next run, so the bot is effectively online 24/7 (free on public repos)."""
+import subprocess
+import time
+from datetime import datetime
+from zoneinfo import ZoneInfo
+from . import config, state
+from .main import run, do_poll
+
+PULL_EVERY = 300
+
+
+def sh(*cmd):
+    return subprocess.run(cmd, capture_output=True, text=True)
+
+
+def save(label):
+    r = sh("bash", ".github/workflows/_commit.sh", label)
+    if r.returncode:
+        print("state save failed:", r.stdout[-300:], r.stderr[-300:])
+
+
+def plan_due():
+    now = datetime.now(ZoneInfo(config.TIMEZONE))
+    hh, mm = (int(x) for x in config.PLAN_TIME.split(":"))
+    if (now.hour, now.minute) < (hh, mm):
+        return None
+    today = now.date().isoformat()
+    return None if state.load().get("last_plan_date") == today else today
+
+
+def main():
+    end = time.time() + config.LOOP_MINUTES * 60
+    last_pull = 0
+    print(f"always-on until {time.strftime('%H:%M UTC', time.gmtime(end))}; daily script at "
+          f"{config.PLAN_TIME} {config.TIMEZONE}")
+    while time.time() < end:
+        if time.time() - last_pull > PULL_EVERY:
+            r = sh("git", "pull", "--rebase", "-q")
+            if r.returncode:
+                print("git pull failed:", r.stderr[-300:])
+            last_pull = time.time()
+        wait = int(max(1, min(50, end - time.time())))
+        ok, nxt = run("poll", lambda: do_poll(wait=wait))
+        if not ok:
+            time.sleep(20)
+        if nxt in ("build", "publish"):
+            save("poll")
+            run(nxt)
+        day = plan_due()
+        if day:
+            s = state.load()
+            s["last_plan_date"] = day
+            state.save(s)
+            run("plan")
+        save("loop")
+    print("loop finished")
+
+
+if __name__ == "__main__":
+    main()

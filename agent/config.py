@@ -23,6 +23,9 @@ YT_CLIENT_ID = env("YT_CLIENT_ID")
 YT_CLIENT_SECRET = env("YT_CLIENT_SECRET")
 YT_REFRESH_TOKEN = env("YT_REFRESH_TOKEN")
 IG_ACCESS_TOKEN = env("IG_ACCESS_TOKEN")
+PLAN_TIME = env("PLAN_TIME", "11:00")            # daily script time, in TIMEZONE
+TIMEZONE = env("TIMEZONE", "Asia/Kolkata")
+LOOP_MINUTES = float(env("LOOP_MINUTES", "330"))  # how long one always-on run stays awake
 IG_GRAPH_VERSION = env("IG_GRAPH_VERSION", "v24.0")
 
 # Settings (GitHub "variables"; all optional)

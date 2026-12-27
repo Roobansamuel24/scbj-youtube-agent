@@ -10,12 +10,12 @@ def _url(method):
     return f"{API}/bot{config.TELEGRAM_BOT_TOKEN}/{method}"
 
 
-def call(method, timeout=60, files=None, **params):
+def call(method, http_timeout=60, files=None, **params):
     if files:
         data = {k: (json.dumps(v) if isinstance(v, (dict, list)) else v) for k, v in params.items()}
-        r = requests.post(_url(method), data=data, files=files, timeout=timeout)
+        r = requests.post(_url(method), data=data, files=files, timeout=http_timeout)
     else:
-        r = requests.post(_url(method), json=params, timeout=timeout)
+        r = requests.post(_url(method), json=params, timeout=http_timeout)
     j = r.json()
     if not j.get("ok"):
         raise RuntimeError(f"Telegram {method} failed: {j.get('description')}")
@@ -40,7 +40,7 @@ def send_video(path, caption="", buttons=None):
         params["reply_markup"] = {"inline_keyboard": [[{"text": t, "callback_data": d} for t, d in row]
                                                       for row in buttons]}
     with open(path, "rb") as f:
-        return call("sendVideo", timeout=300, files={"video": f}, **params)
+        return call("sendVideo", http_timeout=300, files={"video": f}, **params)
 
 
 def answer_callback(cb_id, text=""):
@@ -50,8 +50,10 @@ def answer_callback(cb_id, text=""):
         pass
 
 
-def updates(offset):
-    return call("getUpdates", timeout=40, offset=offset, allowed_updates=["message", "callback_query"])
+def updates(offset, wait=0):
+    """wait > 0 long-polls: Telegram holds the request open until a message arrives (or wait seconds)."""
+    return call("getUpdates", http_timeout=wait + 30, timeout=wait, offset=offset,
+                allowed_updates=["message", "callback_query"])
 
 
 def download(file_id, dest):

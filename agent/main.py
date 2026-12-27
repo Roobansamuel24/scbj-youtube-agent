@@ -123,11 +123,11 @@ def handle_callback(s, ep, cb):
     return None
 
 
-def do_poll():
+def do_poll(wait=0):
     s = state.load()
     next_action = None
     me = tg.call("getMe")
-    ups = tg.updates(s.get("telegram_offset", 0))
+    ups = tg.updates(s.get("telegram_offset", 0), wait=wait)
     print(f"bot: @{me.get('username')} | new messages: {len(ups)} | chat id set: {bool(config.TELEGRAM_CHAT_ID)}")
     for u in ups:
         s["telegram_offset"] = u["update_id"] + 1
@@ -183,6 +183,7 @@ def do_poll():
         next_action = None
     gh_output("next", next_action or "none")
     print("next:", next_action)
+    return next_action
 
 
 # ---------------------------------------------------------------- build / publish
@@ -317,34 +318,50 @@ def send_captions(sc, skip_ig=False):
     tg.send(f"📌 <b>Pin this comment (both apps)</b>\n<code>{esc(sc.get('pinned_comment', ''))}</code>")
 
 
-def main():
-    cmd = sys.argv[1] if len(sys.argv) > 1 else "poll"
-    if not config.TELEGRAM_BOT_TOKEN:
-        print("::error::TELEGRAM_BOT_TOKEN secret is empty. Add it under Settings > Secrets and "
-              "variables > Actions > Secrets tab > 'New repository secret' (not Variables/Environments).")
-        sys.exit(1)
+COMMANDS = {
+    "plan": lambda: do_plan(), "poll": lambda: do_poll(), "build": lambda: do_build(),
+    "publish": lambda: do_publish(), "igpost": lambda: do_igpost(),
+    "ytcheck": lambda: __import__("agent.youtube", fromlist=["check"]).check(),
+    "igcheck": lambda: __import__("agent.instagram", fromlist=["check"]).check(),
+    "captions": lambda: send_captions(state.load_ep(state.load()["current"])["script"]),
+}
+
+
+def run(cmd, fn=None):
+    """Run one step; on failure tell the owner and put the episode back in a safe state.
+    Returns (ok, result)."""
     try:
-        {"plan": do_plan, "poll": do_poll, "build": do_build, "publish": do_publish,
-     "ytcheck": lambda: __import__("agent.youtube", fromlist=["check"]).check(),
-     "igpost": do_igpost,
-     "igcheck": lambda: __import__("agent.instagram", fromlist=["check"]).check(),
-     "captions": lambda: send_captions(state.load_ep(state.load()["current"])["script"])}[cmd]()
+        return True, (fn or COMMANDS[cmd])()
     except Exception as e:
         traceback.print_exc()
         try:
             tg.send(f"⚠️ Agent error during <b>{cmd}</b>: {esc(str(e)[:600])}")
         except Exception:
             pass
-        s = state.load()
-        ep = state.load_ep(s.get("current"))
-        if ep and cmd == "build" and ep["status"] == "building":
-            ep["status"] = "build_failed"
-            state.save_ep(ep)
-            tg.send("Send /rebuild to try the edit again, or /resetclips to resend clips.")
-        if ep and cmd == "publish" and ep["status"] == "approved":
-            ep["status"] = "awaiting_approval"
-            state.save_ep(ep)
-            tg.send("Posting failed. Fix the issue above, then tap ✅ Approve on the preview again.")
+        try:
+            s = state.load()
+            ep = state.load_ep(s.get("current"))
+            if ep and cmd == "build" and ep["status"] == "building":
+                ep["status"] = "build_failed"
+                state.save_ep(ep)
+                tg.send("Send /rebuild to try the edit again, or /resetclips to resend clips.")
+            if ep and cmd == "publish" and ep["status"] == "approved":
+                ep["status"] = "awaiting_approval"
+                state.save_ep(ep)
+                tg.send("Posting failed. Fix the issue above, then tap ✅ Approve on the preview again.")
+        except Exception:
+            traceback.print_exc()
+        return False, None
+
+
+def main():
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "poll"
+    if not config.TELEGRAM_BOT_TOKEN:
+        print("::error::TELEGRAM_BOT_TOKEN secret is empty. Add it under Settings > Secrets and "
+              "variables > Actions > Secrets tab > 'New repository secret' (not Variables/Environments).")
+        sys.exit(1)
+    ok, _ = run(cmd)
+    if not ok:
         sys.exit(1)
 
 
