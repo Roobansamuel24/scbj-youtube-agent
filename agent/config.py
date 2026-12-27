@@ -31,7 +31,9 @@ KOKORO_SPEED = float(env("KOKORO_SPEED", "0.92"))
 KOKORO_DIR = Path(env("KOKORO_DIR", str(Path.home() / ".cache" / "kokoro")))
 YOUTUBE_PRIVACY = env("YOUTUBE_PRIVACY", "private")  # private | unlisted | public
 YOUTUBE_CATEGORY = env("YOUTUBE_CATEGORY", "22")      # 22 = People & Blogs
-DECLARE_SYNTHETIC = env("DECLARE_SYNTHETIC", "true").lower() == "true"
+# YouTube only requires the "altered or synthetic" label for REALISTIC content. Clearly animated
+# (Pixar-style 3D) videos are exempt. Set to "true" for any photo-real people, places or events.
+DECLARE_SYNTHETIC = env("DECLARE_SYNTHETIC", "false").lower() == "true"
 BIBLE_TRANSLATION = env("BIBLE_TRANSLATION", "web")   # World English Bible: public domain
 CHANNEL_NAME = env("CHANNEL_NAME", "Still Coming Back Jesus")
 CHANNEL_HANDLE = env("CHANNEL_HANDLE", "@StillComingBackJesus")
