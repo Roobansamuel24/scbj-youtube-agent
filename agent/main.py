@@ -203,6 +203,7 @@ def do_build():
                         buttons=[[("✅ Approve & post", f"approve:{ep['id']}")],
                                  [("🔁 Re-edit", f"rebuild:{ep['id']}"), ("❌ Reject", f"reject:{ep['id']}")]])
     ep["preview_file_id"] = res.get("video", {}).get("file_id")
+    ep["duration"] = round(dur, 2)
     ep["status"] = "awaiting_approval"
     state.save_ep(ep)
 
@@ -234,16 +235,50 @@ def do_publish():
                     "(or set YOUTUBE_PRIVACY=public once your API project is verified).")
         tg.send(f"🚀 Uploaded! https://youtube.com/shorts/{vid}{note}\n"
                 f"📌 Pin this comment: {esc(ep['script'].get('pinned_comment', ''))}")
-    send_captions(ep["script"])
+    if config.IG_ACCESS_TOKEN:
+        post_instagram(ep, path)
+    send_captions(ep["script"], skip_ig=bool(ep.get("instagram_url")))
     state.save_ep(ep)
 
 
-def send_captions(sc):
+def post_instagram(ep, path):
+    from . import instagram, captions
+    try:
+        dur = float(ep.get("duration") or 40)
+        url = instagram.publish(path, captions.instagram(ep["script"]), thumb_ms=dur * 0.45 * 1000)
+        ep["instagram_url"] = url
+        tg.send(f"📸 Posted to Instagram as a Reel! {url}")
+        days = instagram.refresh()
+        if days == -1 or (days is not None and days < 10):
+            tg.send("🔑 Your Instagram token needs renewing soon: Meta developer dashboard → your app → "
+                    "Instagram → API setup → Generate token, then update the SCBJ_IG_ACCESS_TOKEN secret.")
+    except Exception as e:
+        tg.send(f"⚠️ Instagram posting failed: {esc(str(e))[:300]}\nPost it manually with the caption below.")
+
+
+def do_igpost():
+    """Post the current episode's approved preview to Instagram (used once YouTube is already done)."""
+    s = state.load()
+    ep = state.load_ep(s.get("current"))
+    if not ep or not ep.get("preview_file_id"):
+        raise SystemExit("No finished video to post.")
+    if ep.get("instagram_url"):
+        print("already on Instagram:", ep["instagram_url"])
+        return
+    work = config.WORK / ep["id"]
+    work.mkdir(parents=True, exist_ok=True)
+    path = tg.download(ep["preview_file_id"], work / "final.mp4")
+    post_instagram(ep, path)
+    state.save_ep(ep)
+
+
+def send_captions(sc, skip_ig=False):
     from . import captions
     t, d = captions.youtube(sc)
     tg.send(f"▶️ <b>YouTube title</b>\n<code>{esc(t)}</code>")
     tg.send(f"▶️ <b>YouTube description</b>\n<code>{esc(d)}</code>")
-    tg.send(f"📸 <b>Instagram caption</b>\n<code>{esc(captions.instagram(sc))}</code>")
+    if not skip_ig:
+        tg.send(f"📸 <b>Instagram caption</b>\n<code>{esc(captions.instagram(sc))}</code>")
     tg.send(f"📌 <b>Pin this comment (both apps)</b>\n<code>{esc(sc.get('pinned_comment', ''))}</code>")
 
 
@@ -256,6 +291,8 @@ def main():
     try:
         {"plan": do_plan, "poll": do_poll, "build": do_build, "publish": do_publish,
      "ytcheck": lambda: __import__("agent.youtube", fromlist=["check"]).check(),
+     "igpost": do_igpost,
+     "igcheck": lambda: __import__("agent.instagram", fromlist=["check"]).check(),
      "captions": lambda: send_captions(state.load_ep(state.load()["current"])["script"])}[cmd]()
     except Exception as e:
         traceback.print_exc()

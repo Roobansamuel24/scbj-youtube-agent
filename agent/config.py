@@ -22,6 +22,8 @@ YOUTUBE_API_KEY = env("YOUTUBE_API_KEY")
 YT_CLIENT_ID = env("YT_CLIENT_ID")
 YT_CLIENT_SECRET = env("YT_CLIENT_SECRET")
 YT_REFRESH_TOKEN = env("YT_REFRESH_TOKEN")
+IG_ACCESS_TOKEN = env("IG_ACCESS_TOKEN")
+IG_GRAPH_VERSION = env("IG_GRAPH_VERSION", "v24.0")
 
 # Settings (GitHub "variables"; all optional)
 GEMINI_MODEL = env("GEMINI_MODEL")  # optional override; otherwise auto-picked
