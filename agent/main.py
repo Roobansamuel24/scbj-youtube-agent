@@ -5,6 +5,7 @@ build - edit the video from the received clips and send the preview for approval
 """
 import os
 import sys
+import time
 import traceback
 from datetime import datetime, timezone
 from . import config, state, telegram as tg
@@ -110,6 +111,11 @@ def handle_callback(s, ep, cb):
         ep["status"] = "awaiting_feedback"
         state.save_ep(ep)
         tg.send("❌ Rejected. What should change? (Reply with a sentence; I'll learn from it.)")
+    if action == "igdone":
+        ep["ig_pending"] = False
+        state.save_ep(ep)
+        tg.send("🙌 Great, it's on both platforms. See you at tomorrow's script!")
+        return None
     if action == "rebuild":
         ep["status"] = "building"
         state.save_ep(ep)
@@ -169,6 +175,7 @@ def do_poll():
             next_action = handle_text(s, ep, msg["text"]) or next_action
     state.save(s)
     ep = state.load_ep(s.get("current"))
+    check_ig_reminder(ep)
     if ep and ep["status"] in ("building", "approved") and not next_action:
         next_action = "build" if ep["status"] == "building" else "publish"
     if next_action == "plan":
@@ -238,6 +245,34 @@ def do_publish():
     if config.IG_ACCESS_TOKEN:
         post_instagram(ep, path)
     send_captions(ep["script"], skip_ig=bool(ep.get("instagram_url")))
+    if not ep.get("instagram_url"):
+        ep["ig_pending"], ep["ig_reminders"], ep["ig_last"] = True, 0, time.time()
+        ig_reminder(ep, first=True)
+    state.save_ep(ep)
+
+
+IG_REMIND_EVERY_H = 3
+IG_MAX_REMINDERS = 3
+
+
+def ig_reminder(ep, first=False):
+    text = ("📸 <b>Now post it on Instagram</b> as a Reel: save the video above, then paste the "
+            "Instagram caption. Tap the button when it's done." if first else
+            "⏰ Reminder: today's video isn't on Instagram yet. Save the video above, post it as a "
+            "Reel with the Instagram caption, then tap the button.")
+    tg.send(text, buttons=[[("✅ Posted on Instagram", f"igdone:{ep['id']}")]])
+
+
+def check_ig_reminder(ep):
+    if not ep or not ep.get("ig_pending"):
+        return
+    if ep.get("ig_reminders", 0) >= IG_MAX_REMINDERS:
+        return
+    if time.time() - ep.get("ig_last", 0) < IG_REMIND_EVERY_H * 3600:
+        return
+    ig_reminder(ep)
+    ep["ig_reminders"] = ep.get("ig_reminders", 0) + 1
+    ep["ig_last"] = time.time()
     state.save_ep(ep)
 
 
