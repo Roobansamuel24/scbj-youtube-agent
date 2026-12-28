@@ -10,9 +10,16 @@ BRIEF = f"""
 CHANNEL: "{config.CHANNEL_NAME}" - faceless YouTube Shorts.
 MISSION: help people (especially young adults) who drifted from God return to Jesus.
 CORE MESSAGE / TAGLINE: "{config.TAGLINE}"
-FORMAT: Pixar-style 3D animated story Shorts (cute expressive characters, often animals,
-cinematic lighting) retelling Bible stories, parables and modern relatable situations,
+FORMAT: Pixar-style 3D animated story Shorts with HUMAN characters only (expressive, lifelike
+people, cinematic lighting), mostly modern real-life moments plus Bible stories and parables,
 always landing on Jesus' love, grace, forgiveness, repentance and hope.
+CHARACTERS: real people the viewer sees themselves in: a young adult, student, parent, worker,
+someone alone in a city, etc. Vary age, gender and background across episodes. NEVER animals as
+main characters (no lambs, sheep, pets, talking animals). Jesus may appear as a gentle, warm figure.
+EMOTION: every story must hit a feeling EVERY human knows: loneliness, guilt, shame, regret, grief,
+failure, anxiety, rejection, feeling unloved, a broken relationship, the ache of being far from home,
+then real comfort and hope. Show it through small, true details (a phone with no messages, an empty
+dinner table, tears in a car, a dad waiting at the door), so it feels lived-in, not preachy.
 TONE: emotional, hopeful, compassionate, simple English. Never shame, never fear-based,
 never invent Bible quotes, never exaggerate or add events to Scripture as if they were written there.
 STRUCTURE: Hook (first 1-3 s, relatable emotional line) -> struggle -> Jesus / Bible truth ->
@@ -20,7 +27,7 @@ emotional payoff -> gentle call to action (pray, reflect, comment, share).
 """
 
 STYLE = ("Pixar-style 3D animation, cinematic lighting, soft volumetric light, shallow depth of "
-         "field, highly detailed fur and fabric, expressive eyes, warm color grade, main subject centered in frame, vertical 9:16")
+         "field, highly detailed skin, hair and fabric, expressive faces and eyes, warm color grade, main subject centered in frame, vertical 9:16")
 
 
 def _season():
@@ -48,8 +55,9 @@ EPISODES WE ALREADY MADE (do not repeat topic or verse):
 OWNER FEEDBACK ON PAST EPISODES (follow it):
 {chr(10).join(f"- {f}" for f in feedback[-10:]) or "- none yet"}
 
-Pick ONE strong, original idea for today's 3D Short that rides what is trending (format, emotion,
-character type) while staying 100% on our mission. Return JSON:
+Pick ONE strong, original idea for today's 3D Short that rides what is trending (format, emotion)
+while staying 100% on our mission. The main character MUST be a human (no animals), facing a
+struggle that almost everyone has felt, with a deeply emotional turn toward Jesus. Return JSON:
 {{"topic": str, "angle": str (one sentence: the emotional hook idea),
   "verse_ref": str (ONE real Bible passage, 1-3 verses, e.g. "Luke 15:4-5"),
   "trend_fit": str (why this matches current trends), "characters": [str]}}"""
@@ -98,8 +106,17 @@ Return JSON:
     return gemini.generate_json(prompt, temperature=0.85)
 
 
+ANIMALS = ("lamb", "sheep", "puppy", "dog", "cat", "kitten", "bunny", "rabbit", "fox", "bird",
+           "bear", "lion", "mouse", "animal", "fur ", "furry", "paw", "hooves", "wool")
+
+
 def validate(script, verse):
     errs = []
+    chars = " ".join(f"{c.get('name', '')} {c.get('description', '')}"
+                     for c in script.get("character_sheets", [])).lower()
+    found = [a.strip() for a in ANIMALS if a in chars]
+    if found:
+        errs.append(f"characters must be humans, not animals (found: {', '.join(found)})")
     shots = script.get("shots", [])
     if len(shots) != config.SHOTS:
         errs.append(f"need exactly {config.SHOTS} shots, got {len(shots)}")
