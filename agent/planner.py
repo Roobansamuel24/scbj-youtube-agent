@@ -55,7 +55,20 @@ def _season():
     return "Ordinary season: any pillar."
 
 
-def choose_idea(trend_list, recent, feedback):
+AUTO_RULES = """AUTO MODE (overrides the Veo wording above): each shot becomes ONE still image that
+the editor animates with slow camera moves, so veo_prompt must describe ONE strong, simple still
+composition (no action sequence, no camera directions, no sound). NO VISIBLE FACES ANYWHERE:
+show people only from behind, as dark silhouettes against light, as hands or feet, or tiny in
+the distance. Jesus appears only from behind, as a silhouette in golden light, or as his hands.
+Lean on symbols, places and light (rain on a window, an empty chair, a road at dawn, a cross on
+a hill at sunrise, a candle in the dark). Never use the words face, eyes, smile, tears, cheek,
+expression or gaze. character_sheets still describe clothing, hair and build for consistency."""
+
+FACE_WORDS = ("face", "faces", "eyes", "eye", "smile", "smiles", "smiling", "cheek", "cheeks", "lips",
+              "mouth", "expression", "expressions", "gaze", "gazing", "tear", "tears", "tearful", "frown")
+
+
+def choose_idea(trend_list, recent, feedback, mode=None):
     prompt = f"""{BRIEF}
 TODAY: {datetime.now(timezone.utc):%A %d %B %Y}. SEASON: {_season()}
 
@@ -68,16 +81,27 @@ EPISODES WE ALREADY MADE (do not repeat topic or verse):
 OWNER FEEDBACK ON PAST EPISODES (follow it):
 {chr(10).join(f"- {f}" for f in feedback[-10:]) or "- none yet"}
 
+PRODUCTION MODE (pick one, as "mode"):
+- "auto": made fully automatically from still images + camera motion. NO visible faces at all:
+  people only from behind, as silhouettes, hands, feet or far away; strong symbols (an empty
+  chair, rain on a window, a cross at sunrise, an unread phone, a door left open, footprints).
+  Best for Bible-verse, motivation and reflective messages.
+- "veo": the owner makes it by hand with Veo video; use ONLY when the story truly needs faces,
+  expressions and acting. The owner's Veo quota is small, so prefer "auto" on most days.
+RECENT MODES: {", ".join(e.get("production", "veo") for e in recent[-5:]) or "none"}
+{('THE OWNER ASKED FOR MODE "' + mode + '" TODAY - you MUST use it.') if mode else ''}
+
 Pick ONE strong, original idea for today's 3D Short that rides what is trending (format, emotion)
 while staying 100% on our mission. The main character MUST be a human (no animals), facing a
 struggle that almost everyone has felt, with a deeply emotional turn toward Jesus. Return JSON:
 {{"topic": str, "angle": str (one sentence: the emotional hook idea),
   "verse_ref": str (ONE real Bible passage, 1-3 verses, e.g. "Luke 15:4-5"),
-  "trend_fit": str (why this matches current trends), "characters": [str]}}"""
+  "trend_fit": str (why this matches current trends), "characters": [str],
+  "mode": "auto" or "veo"}}"""
     return gemini.generate_json(prompt, temperature=1.0)
 
 
-def write_script(idea, verse, errors=None):
+def write_script(idea, verse, errors=None, mode="veo"):
     if verse.get("verified"):
         scripture = f'EXACT SCRIPTURE ({verse["reference"]}, World English Bible): "{verse["text"]}"'
     else:
@@ -108,6 +132,7 @@ Rules:
 - transition_out: how to cut into the NEXT shot, one of {TRANSITIONS} (last shot: "none").
   Use fadewhite for flashbacks/light moments, smooth*/zoomin for energy, dissolve for emotion.
 - keywords: 1-3 words from that shot's voiceover to highlight in gold captions.
+{AUTO_RULES if mode == "auto" else ""}
 {fix}
 Return JSON:
 {{"title": str (<60 chars, emotional, include a keyword like Jesus/God/Bible),
@@ -123,8 +148,13 @@ ANIMALS = ("lamb", "sheep", "puppy", "dog", "cat", "kitten", "bunny", "rabbit", 
            "bear", "cub", "lion", "mouse", "animal", "paw", "hoof", "hooves", "deer", "owl")
 
 
-def validate(script, verse):
+def validate(script, verse, mode="veo"):
     errs = []
+    if mode == "auto":
+        bad = sorted({w for sh in script.get("shots", []) for w in FACE_WORDS
+                      if re.search(rf"\b{w}\b", sh.get("veo_prompt", "").lower())})
+        if bad:
+            errs.append("auto mode: no visible faces, remove these words from veo_prompt: " + ", ".join(bad))
     chars = " ".join(f"{c.get('name', '')} {c.get('description', '')}"
                      for c in script.get("character_sheets", [])).lower()
     found = [a for a in ANIMALS if re.search(rf"\b{a}s?\b", chars)]
@@ -157,18 +187,19 @@ def validate(script, verse):
     return errs
 
 
-def make_plan(recent, feedback):
+def make_plan(recent, feedback, mode=None):
     trend_list = trends.trending()
-    idea = choose_idea(trend_list, recent, feedback)
+    idea = choose_idea(trend_list, recent, feedback, mode)
+    mode = mode or (idea.get("mode") if idea.get("mode") in ("auto", "veo") else "auto")
     v = bible.fetch(idea["verse_ref"])
     verse = {"reference": idea["verse_ref"], "text": "", "verified": False}
     if v:
         verse = {**v, "verified": True}
     errors = None
     for _ in range(3):
-        script = write_script(idea, verse, errors)
-        errors = validate(script, verse)
+        script = write_script(idea, verse, errors, mode)
+        errors = validate(script, verse, mode)
         if not errors:
             break
-    return {"idea": idea, "verse": verse, "script": script, "trends": trend_list[:8],
+    return {"idea": idea, "verse": verse, "script": script, "production": mode, "trends": trend_list[:8],
             "validation_errors": errors or []}

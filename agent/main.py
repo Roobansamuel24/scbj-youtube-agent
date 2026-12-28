@@ -40,10 +40,10 @@ def send_plan(ep):
     tg.send("👉 In the Gemini app choose <b>Videos</b>, portrait 9:16. Send me either "
             f"<b>{len(sc['shots'])} clips in order</b>, or <b>one long full-story video</b> (25 s+), "
             "which I'll use as the whole Short.\n"
-            "Commands: /status · /resetclips · /new (different idea)")
+            "Commands: /status · /resetclips · /new (different idea) · /auto (faceless, automatic)")
 
 
-def do_plan(force=False):
+def do_plan(force=False, mode=None):
     s = state.load()
     cur = state.load_ep(s.get("current"))
     if cur and cur["status"] in ("awaiting_clips", "awaiting_approval") and not force:
@@ -54,13 +54,29 @@ def do_plan(force=False):
         return
     from . import planner
     tg.send("🔎 Researching trends and writing today's Short…")
-    plan = planner.make_plan(state.recent_episodes(), s.get("feedback", []))
+    plan = planner.make_plan(state.recent_episodes(), s.get("feedback", []), mode)
     eid = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M")
-    ep = {"id": eid, "status": "awaiting_clips", "created": state.now_iso(), "clips": [], **plan}
+    auto = plan.get("production") == "auto"
+    ep = {"id": eid, "status": "building" if auto else "awaiting_clips", "created": state.now_iso(),
+          "clips": [], **plan}
     state.save_ep(ep)
     s["current"] = eid
     state.save(s)
-    send_plan(ep)
+    if auto:
+        send_plan_auto(ep)
+    else:
+        send_plan(ep)
+
+
+def send_plan_auto(ep):
+    sc, verse = ep["script"], ep["verse"]
+    script_txt = "\n".join(f"{i + 1}. {esc(x['voiceover'])}" for i, x in enumerate(sc["shots"]))
+    tg.send(f"🤖 <b>Today's Short is faceless, so I'm making it automatically</b>  ({esc(ep['id'])})\n\n"
+            f"<b>{esc(sc['title'])}</b>\n💡 {esc(ep['idea'].get('angle', ''))}\n"
+            f"📖 {esc(verse['reference'])}: “{esc(sc.get('quote', {}).get('text', ''))}”\n\n"
+            f"<b>Voiceover</b>\n{script_txt}\n\n"
+            "⏳ The preview arrives in about 10 minutes. Nothing for you to do until then.\n"
+            "Want a Veo version with faces instead? Send /veo")
 
 
 # ---------------------------------------------------------------- poll
@@ -81,6 +97,12 @@ def handle_text(s, ep, text):
         tg.send("🧹 Clips cleared. Send them again in order.")
     elif cmd == "/new":
         return "plan"
+    elif cmd == "/auto":
+        tg.send("🤖 OK, writing a new faceless episode that I'll make automatically…")
+        return "plan_auto"
+    elif cmd == "/veo":
+        tg.send("🎥 OK, writing a new episode with characters for you to make in Gemini (Veo)…")
+        return "plan_veo"
     elif cmd == "/rebuild" and ep and ep.get("clips"):
         ep["status"] = "building"
         state.save_ep(ep)
@@ -93,7 +115,7 @@ def handle_text(s, ep, text):
         tg.send("🙏 Thanks, I'll use that feedback in future episodes. Send /new for a new idea now, "
                 "or /resetclips to resend clips for this one.")
     else:
-        tg.send("Commands: /status · /new · /resetclips · /rebuild")
+        tg.send("Commands: /status · /new · /auto (faceless, made automatically) · /veo (with faces, you make it in Gemini) · /resetclips · /rebuild")
     return None
 
 
@@ -178,8 +200,8 @@ def do_poll(wait=0):
     check_ig_reminder(ep)
     if ep and ep["status"] in ("building", "approved") and not next_action:
         next_action = "build" if ep["status"] == "building" else "publish"
-    if next_action == "plan":
-        do_plan(force=True)
+    if next_action in ("plan", "plan_auto", "plan_veo"):
+        do_plan(force=True, mode={"plan_auto": "auto", "plan_veo": "veo"}.get(next_action))
         next_action = None
     gh_output("next", next_action or "none")
     print("next:", next_action)
@@ -191,6 +213,11 @@ def render(ep):
     from . import editor
     work = config.WORK / ep["id"]
     work.mkdir(parents=True, exist_ok=True)
+    if ep.get("production") == "auto" and not ep.get("clips"):
+        from . import stills
+        clips, used = stills.make_clips(ep, work)
+        ep["image_sources"] = used
+        return editor.build(ep, clips, work)
     clips = [tg.download(fid, work / f"clip_{i}.mp4") for i, fid in enumerate(ep["clips"])]
     if ep.get("mode") == "full" or len(clips) == 1:
         out, dur = editor.build_full(ep, clips[0], work)

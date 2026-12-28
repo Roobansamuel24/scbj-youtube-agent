@@ -19,11 +19,14 @@ STILL_STYLE = ("cinematic still frame from a Pixar-style 3D animated feature fil
 MOVES = ["push_in", "rise", "pan_right", "pull_out", "pan_left", "push_in"]
 
 
-def image_prompt(veo_prompt):
+FACELESS = ("no visible faces, people only seen from behind or as silhouettes, ")
+
+
+def image_prompt(veo_prompt, faceless=False):
     t = veo_prompt.split("Pixar-style 3D animation")[0]
     sents = re.split(r"(?<=[.!?])\s+", t)
     keep = [s for s in sents if not re.match(r"\s*(Camera|Ambient|Sound|Music)\b", s, re.I)]
-    return " ".join(keep).strip() + " " + STILL_STYLE
+    return " ".join(keep).strip() + " " + (FACELESS if faceless else "") + STILL_STYLE
 
 
 # ------------------------------------------------------------------ image sources
@@ -88,8 +91,10 @@ def make_images(ep, work: Path):
     seed = random.randint(1, 10 ** 6)
     refs, paths, used = [], [], []
     for i, s in enumerate(ep["script"]["shots"]):
-        prompt = image_prompt(s["veo_prompt"])
+        prompt = image_prompt(s["veo_prompt"], faceless=ep.get("production") == "auto")
         data, src = (gemini_image(prompt, refs[:1], models) if models else (None, None))
+        if models and not data:
+            models = []          # no free image quota on this key today: stop asking Gemini
         if not data:
             data, src = pollinations(prompt, seed), "pollinations-flux"
         if not data:
@@ -101,7 +106,8 @@ def make_images(ep, work: Path):
             refs.append(p.read_bytes())
         paths.append(p)
         used.append(src)
-        time.sleep(3)
+        if i < len(ep["script"]["shots"]) - 1 and src == "pollinations-flux":
+            time.sleep(46)       # free tier: 1 image per 45 s
     return paths, used
 
 
