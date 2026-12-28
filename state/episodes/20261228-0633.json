@@ -5,12 +5,12 @@
   "clips": [],
   "idea": {
     "topic": "Starting Over When You Feel Disqualified by Your Past Year",
-    "angle": "Sitting alone in a car on a freezing December night, a young woman weeps over a notebook of broken promises, believing the enemy's lie that she is too damaged to ever start fresh.",
+    "angle": "Sitting alone in a car on a freezing December night, a young man weeps over a notebook of broken promises, believing the enemy's lie that he is too damaged to ever start fresh.",
     "verse_ref": "Isaiah 43:18-19",
     "trend_fit": "Rides the viral 'There Is No Way Across / Power of Jesus' theme by illustrating an insurmountable emotional barrier of past failures, while capturing the peak New Year search for authentic spiritual renewal.",
     "characters": [
-      "Maya, a tearful 20-year-old college student wrestling with shame in her parked car",
-      "Jesus, a gentle, radiant presence radiating golden warmth into the cold darkness"
+      "Sam",
+      "Jesus"
     ]
   },
   "verse": {
@@ -42,8 +42,8 @@
     "pinned_comment": "Do you need a fresh start with Jesus today? Type 'Amen' and leave your past in His hands. ❤️",
     "character_sheets": [
       {
-        "name": "Maya",
-        "description": "A 20-year-old human college student with warm olive skin, shoulder-length wavy dark brown hair tied in a loose messy bun with strands framing her face, large expressive hazel eyes glistening with tears, wearing an oversized knitted cream turtleneck sweater and dark denim jeans."
+        "name": "Sam",
+        "description": "A 20-year-old young man and college student with warm olive skin, short wavy dark brown hair that is slightly messy, large expressive hazel eyes glistening with tears, wearing an oversized knitted cream turtleneck sweater and dark denim jeans."
       },
       {
         "name": "Jesus",
@@ -57,7 +57,7 @@
     "shots": [
       {
         "voiceover": "Do you feel like your mistakes from this past year completely disqualified you?",
-        "veo_prompt": "Maya, a 20-year-old human college student with warm olive skin, wavy dark brown hair in a loose bun, and large expressive hazel eyes glistening with tears, wearing an oversized cream turtleneck sweater, sits alone in the driver's seat of a parked car on a freezing winter night. Frost covers the car windows. Maya rests her hands on the steering wheel, head bowed in deep sorrow. Cold blue moonlight filters through the windshield. Camera slowly pushes in on her emotional face. Ambient sound of freezing winter wind howling softly outside. Pixar-style 3D animation, cinematic lighting, soft volumetric light, shallow depth of field, highly detailed skin, hair and fabric, expressive faces and eyes, warm color grade, main subject centered in frame, vertical 9:16. No text, no subtitles, no dialogue, no speech.",
+        "veo_prompt": "Sam, a 20-year-old young man and college student with warm olive skin, short wavy dark brown hair that is slightly messy, large expressive hazel eyes, wearing an oversized knitted cream turtleneck sweater and dark denim jeans, eyes glistening with tears, sits alone in the driver's seat of a parked car on a freezing winter night. Frost covers the car windows. Sam rests his hands on the steering wheel, head bowed in deep sorrow. Cold blue moonlight filters through the windshield. Camera slowly pushes in on his emotional face. Ambient sound of freezing winter wind howling softly outside. Pixar-style 3D animation, cinematic lighting, soft volumetric light, shallow depth of field, highly detailed skin, hair and fabric, expressive faces and eyes, warm color grade, main subject centered in frame, vertical 9:16. No text, no subtitles, no dialogue, no speech.",
         "keywords": [
           "mistakes",
           "disqualified"
@@ -66,7 +66,7 @@
       },
       {
         "voiceover": "Sitting alone in the cold, holding your broken promises, shame whispers you cannot start over.",
-        "veo_prompt": "Maya, a 20-year-old human college student with warm olive skin, messy dark brown hair, and expressive hazel eyes filled with tears, sits in the car seat holding a worn paper journal in her lap with scribbled, crossed-out goals. A tear slips down her cheek as she touches the wrinkled page, feeling utterly defeated by past failures. The interior of the car is dim with icy blue tones and shadows. Camera slowly tilts down from her tearful expression to her trembling hands on the notebook. Ambient sound of quiet sobbing and muffled gust of wind. Pixar-style 3D animation, cinematic lighting, soft volumetric light, shallow depth of field, highly detailed skin, hair and fabric, expressive faces and eyes, warm color grade, main subject centered in frame, vertical 9:16. No text, no subtitles, no dialogue, no speech.",
+        "veo_prompt": "Sam, a 20-year-old young man and college student with warm olive skin, short wavy dark brown hair that is slightly messy, large expressive hazel eyes, wearing an oversized knitted cream turtleneck sweater and dark denim jeans, eyes filled with tears, sits in the car seat holding a worn paper journal in his lap with scribbled, crossed-out goals. A tear slips down his cheek as he touches the wrinkled page, feeling utterly defeated by past failures. The interior of the car is dim with icy blue tones and shadows. Camera slowly tilts down from his tearful expression to his trembling hands on the notebook. Ambient sound of quiet sobbing and muffled gust of wind. Pixar-style 3D animation, cinematic lighting, soft volumetric light, shallow depth of field, highly detailed skin, hair and fabric, expressive faces and eyes, warm color grade, main subject centered in frame, vertical 9:16. No text, no subtitles, no dialogue, no speech.",
         "keywords": [
           "broken promises",
           "start over"
@@ -75,7 +75,7 @@
       },
       {
         "voiceover": "But Jesus doesn't see a ruined story; He sees a heart ready for mercy.",
-        "veo_prompt": "A warm golden light suddenly illuminates the frosted passenger side window of the car. Maya, a 20-year-old human college student with hazel eyes and a cream turtleneck sweater, looks up in astonishment. Standing just outside the window is Jesus, a gentle, radiant human figure with warm olive skin, kind brown eyes, and a simple off-white linen tunic, gazing at her with pure tenderness and love. His presence emanates a glowing, comforting amber light that pushes away the darkness. Camera pans smoothly across Maya's face to the glowing figure outside. Ambient sound of a soft, resonant angelic chime beneath gentle breeze. Pixar-style 3D animation, cinematic lighting, soft volumetric light, shallow depth of field, highly detailed skin, hair and fabric, expressive faces and eyes, warm color grade, main subject centered in frame, vertical 9:16. No text, no subtitles, no dialogue, no speech.",
+        "veo_prompt": "A warm golden light suddenly illuminates the frosted passenger side window of the car. Sam, a 20-year-old young man and college student with warm olive skin, short wavy dark brown hair that is slightly messy, large expressive hazel eyes, wearing an oversized knitted cream turtleneck sweater and dark denim jeans, looks up in astonishment. Standing just outside the window is Jesus, a gentle, radiant human figure with warm olive skin, kind brown eyes, and a simple off-white linen tunic, gazing at him with pure tenderness and love. His presence emanates a glowing, comforting amber light that pushes away the darkness. Camera pans smoothly across Sam's face to the glowing figure outside. Ambient sound of a soft, resonant angelic chime beneath gentle breeze. Pixar-style 3D animation, cinematic lighting, soft volumetric light, shallow depth of field, highly detailed skin, hair and fabric, expressive faces and eyes, warm color grade, main subject centered in frame, vertical 9:16. No text, no subtitles, no dialogue, no speech.",
         "keywords": [
           "ruined story",
           "mercy"
@@ -84,7 +84,7 @@
       },
       {
         "voiceover": "God promises: \"Behold, I will do a new thing. It springs out now. Don’t you know it?\"",
-        "veo_prompt": "Close-up of Jesus, a compassionate human figure with wavy shoulder-length dark hair, a trimmed beard, and loving brown eyes, placing his warm hand gently against the icy car window glass. Where his hand touches, the thick frost immediately melts into glowing, clear water droplets, revealing his comforting smile. Golden light radiates through the glass, melting away the cold atmosphere. Maya watches from inside in awe. Camera remains steady on Jesus's kind, reassuring face and glowing hand. Ambient sound of ice melting into gentle trickling water, accompanied by a warm resonant hum. Pixar-style 3D animation, cinematic lighting, soft volumetric light, shallow depth of field, highly detailed skin, hair and fabric, expressive faces and eyes, warm color grade, main subject centered in frame, vertical 9:16. No text, no subtitles, no dialogue, no speech.",
+        "veo_prompt": "Close-up of Jesus, a compassionate human figure with wavy shoulder-length dark hair, a trimmed beard, and loving brown eyes, placing his warm hand gently against the icy car window glass. Where his hand touches, the thick frost immediately melts into glowing, clear water droplets, revealing his comforting smile. Golden light radiates through the glass, melting away the cold atmosphere. Sam watches from inside in awe. Camera remains steady on Jesus's kind, reassuring face and glowing hand. Ambient sound of ice melting into gentle trickling water, accompanied by a warm resonant hum. Pixar-style 3D animation, cinematic lighting, soft volumetric light, shallow depth of field, highly detailed skin, hair and fabric, expressive faces and eyes, warm color grade, main subject centered in frame, vertical 9:16. No text, no subtitles, no dialogue, no speech.",
         "keywords": [
           "new thing",
           "springs out"
@@ -93,7 +93,7 @@
       },
       {
         "voiceover": "His grace washes away your deepest regrets, melting the cold winter trapped inside your soul.",
-        "veo_prompt": "Maya, a 20-year-old human college student with warm olive skin and dark brown hair, sits upright inside her car, which is now bathed in brilliant golden amber warmth. The tears on her cheeks have dried, replaced by a radiant, relieved smile. She lets go of the old notebook, placing it gently aside, exhaling a deep breath of relief as peace fills her heart. The windows are clear and glistening. Camera slowly orbits Maya, capturing her emotional transformation from despair to overwhelming hope. Ambient sound of a peaceful warm cello melody. Pixar-style 3D animation, cinematic lighting, soft volumetric light, shallow depth of field, highly detailed skin, hair and fabric, expressive faces and eyes, warm color grade, main subject centered in frame, vertical 9:16. No text, no subtitles, no dialogue, no speech.",
+        "veo_prompt": "Sam, a 20-year-old young man and college student with warm olive skin, short wavy dark brown hair that is slightly messy, large expressive hazel eyes, wearing an oversized knitted cream turtleneck sweater and dark denim jeans, sits upright inside his car, which is now bathed in brilliant golden amber warmth. The tears on his cheeks have dried, replaced by a radiant, relieved smile. He lets go of the old notebook, placing it gently aside, exhaling a deep breath of relief as peace fills his heart. The windows are clear and glistening. Camera slowly orbits Sam, capturing his emotional transformation from despair to overwhelming hope. Ambient sound of a peaceful warm cello melody. Pixar-style 3D animation, cinematic lighting, soft volumetric light, shallow depth of field, highly detailed skin, hair and fabric, expressive faces and eyes, warm color grade, main subject centered in frame, vertical 9:16. No text, no subtitles, no dialogue, no speech.",
         "keywords": [
           "grace washes",
           "regrets"
@@ -102,7 +102,7 @@
       },
       {
         "voiceover": "Your story isn't over. Turn back to Jesus tonight and type amen if you're ready.",
-        "veo_prompt": "Maya, a 20-year-old human college student in an ivory knit sweater, clasps her hands over her chest in grateful prayer. She looks through the clear front windshield toward the horizon, where a beautiful golden sunrise begins to break across the snowy landscape, symbolizing a completely fresh beginning. A gentle reflection of Jesus's peaceful smile glows faintly in the rearview mirror. Camera gently pushes past Maya toward the brilliant morning light. Ambient sound of birds chirping quietly at dawn and an uplifting, peaceful orchestral swell. Pixar-style 3D animation, cinematic lighting, soft volumetric light, shallow depth of field, highly detailed skin, hair and fabric, expressive faces and eyes, warm color grade, main subject centered in frame, vertical 9:16. No text, no subtitles, no dialogue, no speech.",
+        "veo_prompt": "Sam, a 20-year-old young man and college student with warm olive skin, short wavy dark brown hair that is slightly messy, large expressive hazel eyes, wearing an oversized knitted cream turtleneck sweater and dark denim jeans, clasps his hands over his chest in grateful prayer. He looks through the clear front windshield toward the horizon, where a beautiful golden sunrise begins to break across the snowy landscape, symbolizing a completely fresh beginning. A gentle reflection of Jesus's peaceful smile glows faintly in the rearview mirror. Camera gently pushes past Sam toward the brilliant morning light. Ambient sound of birds chirping quietly at dawn and an uplifting, peaceful orchestral swell. Pixar-style 3D animation, cinematic lighting, soft volumetric light, shallow depth of field, highly detailed skin, hair and fabric, expressive faces and eyes, warm color grade, main subject centered in frame, vertical 9:16. No text, no subtitles, no dialogue, no speech.",
         "keywords": [
           "story isn't over",
           "Jesus"
@@ -171,8 +171,6 @@
       ]
     }
   ],
-  "validation_errors": [
-    "characters must be humans, not animals (found: bear)"
-  ],
+  "validation_errors": [],
   "updated": "2026-12-28T06:33:42+00:00"
 }

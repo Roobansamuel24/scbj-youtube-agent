@@ -323,6 +323,7 @@ COMMANDS = {
     "publish": lambda: do_publish(), "igpost": lambda: do_igpost(),
     "ytcheck": lambda: __import__("agent.youtube", fromlist=["check"]).check(),
     "igcheck": lambda: __import__("agent.instagram", fromlist=["check"]).check(),
+    "sendplan": lambda: send_plan(state.load_ep(state.load()["current"])),
     "captions": lambda: send_captions(state.load_ep(state.load()["current"])["script"]),
 }
 

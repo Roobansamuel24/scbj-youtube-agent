@@ -1,5 +1,11 @@
-name: Send captions
-on: workflow_dispatch
+name: Send captions or script
+on:
+  workflow_dispatch:
+    inputs:
+      what:
+        type: choice
+        options: [captions, sendplan]
+        default: captions
 jobs:
   captions:
     runs-on: ubuntu-latest
@@ -8,7 +14,7 @@ jobs:
       - uses: actions/setup-python@v6
         with: {python-version: "3.12"}
       - run: pip install -q requests
-      - run: python -m agent.main captions
+      - run: python -m agent.main ${{ inputs.what }}
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN || secrets.SCBJ_TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID || secrets.SCBJ_TELEGRAM_CHAT_ID }}
