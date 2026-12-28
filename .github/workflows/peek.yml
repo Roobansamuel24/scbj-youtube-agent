@@ -1,0 +1,26 @@
+name: Peek demo frames
+on:
+  workflow_dispatch:
+    inputs:
+      run_id: {required: true}
+permissions: {actions: read, contents: read}
+jobs:
+  peek:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {name: demo, path: d, run-id: "${{ inputs.run_id }}", github-token: "${{ github.token }}"}
+      - run: |
+          sudo apt-get install -y -q ffmpeg >/dev/null 2>&1 || true
+          pip install -q pillow
+          cd d && for t in 3 12 20 28 36 43; do ffmpeg -y -loglevel error -ss $t -i demo.mp4 -frames:v 1 -vf scale=-2:420 f_$t.jpg; done
+          python - <<'PY'
+          from PIL import Image; import glob, base64, io
+          def sheet(files, h):
+              ims=[Image.open(f).convert('RGB') for f in files]; ims=[i.resize((int(i.width*h/i.height),h)) for i in ims]
+              m=Image.new('RGB',(sum(i.width for i in ims),h)); x=0
+              for i in ims: m.paste(i,(x,0)); x+=i.width
+              b=io.BytesIO(); m.save(b,'JPEG',quality=70); return base64.b64encode(b.getvalue()).decode()
+          print("STILLS64:"+sheet(sorted(glob.glob('still_*.png')),420))
+          print("FRAMES64:"+sheet(sorted(glob.glob('f_*.jpg'),key=lambda f:float(f[2:-4])),420))
+          PY
