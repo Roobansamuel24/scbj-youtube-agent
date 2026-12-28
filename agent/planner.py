@@ -1,5 +1,6 @@
 """Turns trends + channel brief into a validated 3D Short plan (script, Veo prompts, metadata)."""
 import json
+import re
 from datetime import datetime, timezone
 from . import config, gemini, bible, trends
 
@@ -119,14 +120,14 @@ Return JSON:
 
 
 ANIMALS = ("lamb", "sheep", "puppy", "dog", "cat", "kitten", "bunny", "rabbit", "fox", "bird",
-           "bear", "cub", "lion", "mouse", "animal", "fur ", "furry", "paw", "hooves", "wool")
+           "bear", "cub", "lion", "mouse", "animal", "paw", "hoof", "hooves", "deer", "owl")
 
 
 def validate(script, verse):
     errs = []
     chars = " ".join(f"{c.get('name', '')} {c.get('description', '')}"
                      for c in script.get("character_sheets", [])).lower()
-    found = [a.strip() for a in ANIMALS if a in chars]
+    found = [a for a in ANIMALS if re.search(rf"\b{a}s?\b", chars)]
     if found:
         errs.append(f"characters must be humans, not animals (found: {', '.join(found)})")
     shots = script.get("shots", [])
