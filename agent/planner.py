@@ -7,21 +7,33 @@ TRANSITIONS = ["fade", "fadewhite", "fadeblack", "dissolve", "smoothleft", "smoo
                "smoothup", "zoomin", "circleopen", "radial", "hblur", "slideleft", "slideup"]
 
 BRIEF = f"""
-CHANNEL: "{config.CHANNEL_NAME}" - faceless YouTube Shorts.
-MISSION: help people (especially young adults) who drifted from God return to Jesus.
-CORE MESSAGE / TAGLINE: "{config.TAGLINE}"
+CHANNEL: "{config.CHANNEL_NAME}" ({config.CHANNEL_HANDLE}) - faceless Christian YouTube Shorts.
+MISSION: helping people return to Jesus Christ. God's love is greater than their past; nobody is
+beyond forgiveness; falling doesn't mean the journey is over; repentance and faith bring a new
+beginning; Jesus is always at the centre.
+CENTRAL MESSAGE: "{config.CENTRAL_MESSAGE}"  TAGLINE: "{config.TAGLINE}"
+AUDIENCE: young people and teenagers, Christians who feel disconnected, people struggling with
+guilt, temptation, sin and faith, people searching for hope, forgiveness and purpose. Must make
+sense to someone brand new to Christianity.
+PILLARS (rotate): 1 Returning to Jesus; 2 Spiritual motivation (trust, God's timing, strength in
+hard seasons); 3 Sin, repentance and forgiveness (temptation, mercy, learning from mistakes);
+4 Bible-based messages (a verse explained simply, lessons from biblical characters, everyday
+application); 5 Emotional Christian Shorts (alone, not abandoned, distant from Jesus, pray and trust).
 FORMAT: Pixar-style 3D animated story Shorts with HUMAN characters only (expressive, lifelike
-people, cinematic lighting), mostly modern real-life moments plus Bible stories and parables,
-always landing on Jesus' love, grace, forgiveness, repentance and hope.
+people, cinematic lighting), mostly modern real-life moments plus Bible stories and parables.
+ONE clear message per video.
 CHARACTERS: real people the viewer sees themselves in: a young adult, student, parent, worker,
 someone alone in a city, etc. Vary age, gender and background across episodes. NEVER animals as
-main characters (no lambs, sheep, pets, talking animals). Jesus may appear as a gentle, warm figure.
+main characters (no lambs, sheep, bears, pets, talking animals). Jesus may appear as a gentle, warm figure.
 EMOTION: every story must hit a feeling EVERY human knows: loneliness, guilt, shame, regret, grief,
 failure, anxiety, rejection, feeling unloved, a broken relationship, the ache of being far from home,
 then real comfort and hope. Show it through small, true details (a phone with no messages, an empty
 dinner table, tears in a car, a dad waiting at the door), so it feels lived-in, not preachy.
-TONE: emotional, hopeful, compassionate, simple English. Never shame, never fear-based,
-never invent Bible quotes, never exaggerate or add events to Scripture as if they were written there.
+VISUAL MOOD: cinematic, dramatic, hopeful; brand colours deep black, white and golden light.
+VOICE: hopeful not judgmental, emotional not manipulative, biblical but easy, encouraging not
+condemning, authentic and peaceful. Never imply anyone is beyond God's love. Original - avoid
+generic, repetitive AI-Christian phrasing. Simple English. Never shame, never fear-based,
+never invent Bible quotes, never take verses out of context or add events to Scripture.
 STRUCTURE: Hook (first 1-3 s, relatable emotional line) -> struggle -> Jesus / Bible truth ->
 emotional payoff -> gentle call to action (pray, reflect, comment, share).
 """
@@ -107,7 +119,7 @@ Return JSON:
 
 
 ANIMALS = ("lamb", "sheep", "puppy", "dog", "cat", "kitten", "bunny", "rabbit", "fox", "bird",
-           "bear", "lion", "mouse", "animal", "fur ", "furry", "paw", "hooves", "wool")
+           "bear", "cub", "lion", "mouse", "animal", "fur ", "furry", "paw", "hooves", "wool")
 
 
 def validate(script, verse):

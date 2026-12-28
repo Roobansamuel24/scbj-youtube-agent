@@ -40,9 +40,10 @@ YOUTUBE_CATEGORY = env("YOUTUBE_CATEGORY", "22")      # 22 = People & Blogs
 # (Pixar-style 3D) videos are exempt. Set to "true" for any photo-real people, places or events.
 DECLARE_SYNTHETIC = env("DECLARE_SYNTHETIC", "false").lower() == "true"
 BIBLE_TRANSLATION = env("BIBLE_TRANSLATION", "web")   # World English Bible: public domain
-CHANNEL_NAME = env("CHANNEL_NAME", "Still Coming Back Jesus")
+CHANNEL_NAME = env("CHANNEL_NAME", "Still Coming Back")
 CHANNEL_HANDLE = env("CHANNEL_HANDLE", "@StillComingBackJesus")
 OUTRO_SECONDS = float(env("OUTRO_SECONDS", "4.0"))
 OUTRO_CTA = env("OUTRO_CTA", "FOLLOW FOR DAILY HOPE")
 OUTRO_PLATFORMS = env("OUTRO_PLATFORMS", "on YouTube & Instagram")
-TAGLINE = env("TAGLINE", "No matter how far you've gone, Jesus is calling you back.")
+TAGLINE = env("TAGLINE", "Falling. Returning. Growing. A real journey with God.")
+CENTRAL_MESSAGE = env("CENTRAL_MESSAGE", "Your story isn't over. No matter how far you've fallen, you can still come back to Jesus.")
