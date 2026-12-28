@@ -1,0 +1,25 @@
+name: Demo - free automatic video
+on: workflow_dispatch
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN || secrets.SCBJ_TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID || secrets.SCBJ_TELEGRAM_CHAT_ID }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.SCBJ_GEMINI_API_KEY }}
+      KOKORO_DIR: ${{ github.workspace }}/.kokoro
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - uses: actions/cache@v4
+        with: { path: .kokoro, key: kokoro-v1.0 }
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg libsndfile1 fonts-inter fonts-dejavu-core >/dev/null || sudo apt-get install -y -q ffmpeg libsndfile1 fonts-dejavu-core >/dev/null
+          pip install -q -r requirements.txt
+      - run: python -m agent.demo_stills
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: demo, path: demo-out, retention-days: 3 }
