@@ -1,0 +1,184 @@
+{
+  "id": "20261228-0544",
+  "status": "awaiting_clips",
+  "created": "2026-12-28T05:44:18+00:00",
+  "clips": [],
+  "idea": {
+    "topic": "Leaving Heavy Burdens Behind for the New Year",
+    "angle": "A weary little bear tries to drag a massive sled of past mistakes into the new year, until Jesus steps in to carry the heavy weight for him.",
+    "verse_ref": "Matthew 11:28-29",
+    "trend_fit": "Rides the viral 'Jesus Carries It vs. YOU Carry It' dynamic using high-engagement 3D Pixar animal animation, perfectly timed for the New Year transition.",
+    "characters": [
+      "Barnaby (a tiny, exhausted bear cub in a worn scarf)",
+      "Jesus (a warm, comforting presence with compassionate eyes)"
+    ]
+  },
+  "verse": {
+    "reference": "Matthew 11:28-29",
+    "text": "“Come to me, all you who labor and are heavily burdened, and I will give you rest. Take my yoke upon you, and learn from me, for I am gentle and humble in heart; and you will find rest for your souls.",
+    "verified": true
+  },
+  "script": {
+    "title": "Let Jesus Carry Your Burdens This New Year",
+    "description": "Are you carrying past mistakes into the new year? Watch how Jesus gently takes our heaviest loads and gives us true rest when we return to Him.",
+    "hashtags": [
+      "#Jesus",
+      "#NewYear",
+      "#Faith",
+      "#shorts"
+    ],
+    "tags": [
+      "Jesus",
+      "Bible",
+      "New Year",
+      "Faith",
+      "Animation",
+      "Pixar style",
+      "Christian Shorts",
+      "Matthew 11 28",
+      "Hope",
+      "Forgiveness"
+    ],
+    "pinned_comment": "What burden are you ready to hand over to Jesus this year? Drop a ❤️ below and let's pray together!",
+    "character_sheets": [
+      {
+        "name": "Barnaby",
+        "description": "A tiny, adorable Pixar-style bear cub with fluffy caramel-brown fur, big glossy dark brown expressive eyes, wearing a slightly worn knitted red scarf."
+      },
+      {
+        "name": "Jesus",
+        "description": "A tall, gentle Pixar-style figure with warm radiant skin, kind compassionate brown eyes, soft brown shoulder-length hair, wearing a white seamless linen tunic with a simple crimson mantle, radiating peace and grace."
+      }
+    ],
+    "quote": {
+      "text": "Come to me, all you who labor and are heavily burdened, and I will give you rest.",
+      "ref": "Matthew 11:28-29"
+    },
+    "shots": [
+      {
+        "voiceover": "Are you dragging old hurts and mistakes into the new year all by yourself?",
+        "veo_prompt": "A tiny, adorable Pixar-style bear cub with fluffy caramel-brown fur, big glossy dark brown expressive eyes, wearing a slightly worn knitted red scarf, dragging a massive wooden sled piled high with rough dark heavy rocks across deep cold snow. The cub strains with a tired, sad expression under an overcast winter sky. Camera tracks slowly in front of the cub, capturing its exhaustion. Soft wind rustling sound. Pixar-style 3D animation, cinematic lighting, soft volumetric light, shallow depth of field, highly detailed fur and fabric, expressive eyes, warm color grade, main subject centered in frame, vertical 9:16. No text, no subtitles, no dialogue, no speech.",
+        "keywords": [
+          "old hurts",
+          "new year"
+        ],
+        "transition_out": "dissolve"
+      },
+      {
+        "voiceover": "You were never meant to carry the weight of your past alone.",
+        "veo_prompt": "Close-up of a tiny, adorable Pixar-style bear cub with fluffy caramel-brown fur, big glossy dark brown expressive eyes, wearing a slightly worn knitted red scarf. The little bear falls to its knees in the snow, panting heavily, tears glistening in its large brown eyes as it looks down at the heavy rope in its paws. Slow camera tilt up from paws to tearful face. Sound of gentle winter breeze and quiet heavy breathing. Pixar-style 3D animation, cinematic lighting, soft volumetric light, shallow depth of field, highly detailed fur and fabric, expressive eyes, warm color grade, main subject centered in frame, vertical 9:16. No text, no subtitles, no dialogue, no speech.",
+        "keywords": [
+          "carry the weight"
+        ],
+        "transition_out": "smoothup"
+      },
+      {
+        "voiceover": "Jesus says, \"Come to me, all you who labor and are heavily burdened, and I will give you rest.\"",
+        "veo_prompt": "A tall, gentle Pixar-style figure of Jesus with warm radiant skin, kind compassionate brown eyes, soft brown shoulder-length hair, wearing a white seamless linen tunic with a simple crimson mantle, kneeling down in the snow next to a tiny, adorable Pixar-style bear cub with fluffy caramel-brown fur wearing a worn red scarf. Jesus extends a tender, warm hand toward the cub as golden light breaks through the clouds. Medium wide angle, slow push-in. Sound of warm glowing ambient shimmer and soft rustling robes. Pixar-style 3D animation, cinematic lighting, soft volumetric light, shallow depth of field, highly detailed fur and fabric, expressive eyes, warm color grade, main subject centered in frame, vertical 9:16. No text, no subtitles, no dialogue, no speech.",
+        "keywords": [
+          "Come to me",
+          "rest"
+        ],
+        "transition_out": "fadewhite"
+      },
+      {
+        "voiceover": "He takes your heaviest burdens so you can finally breathe again.",
+        "veo_prompt": "A tall, gentle Pixar-style figure of Jesus with warm radiant skin, kind compassionate brown eyes, soft brown hair, wearing a white tunic and crimson mantle, gently taking the heavy wooden sled rope from the paws of a tiny, adorable caramel-brown bear cub. Jesus effortlessly lifts the heavy burden onto His own shoulders with a compassionate smile. Camera pans slowly around them, showing the rocks glowing faintly with warmth. Sound of heavy snow rustling and warm soothing tone. Pixar-style 3D animation, cinematic lighting, soft volumetric light, shallow depth of field, highly detailed fur and fabric, expressive eyes, warm color grade, main subject centered in frame, vertical 9:16. No text, no subtitles, no dialogue, no speech.",
+        "keywords": [
+          "heaviest burdens",
+          "breathe"
+        ],
+        "transition_out": "dissolve"
+      },
+      {
+        "voiceover": "Step into this new year light, loved, and fully forgiven.",
+        "veo_prompt": "A tiny, adorable Pixar-style bear cub with fluffy caramel-brown fur wearing a red scarf walks happily without any heavy load alongside a tall, gentle Pixar-style figure of Jesus. The snow begins to melt into blooming golden wildflowers under a bright sunny sky. The bear cub looks up at Jesus with pure relief and joy. Smooth tracking camera shot moving sideways. Sound of birds chirping and cheerful breeze. Pixar-style 3D animation, cinematic lighting, soft volumetric light, shallow depth of field, highly detailed fur and fabric, expressive eyes, warm color grade, main subject centered in frame, vertical 9:16. No text, no subtitles, no dialogue, no speech.",
+        "keywords": [
+          "new year",
+          "forgiven"
+        ],
+        "transition_out": "smoothright"
+      },
+      {
+        "voiceover": "Ready to let Jesus carry your weight? Leave a heart in the comments and share this with someone today.",
+        "veo_prompt": "A tiny, adorable Pixar-style bear cub with fluffy caramel-brown fur, wearing a red scarf, happily hugging the knee of a tall, gentle Pixar-style figure of Jesus in a sunlit meadow. Jesus lovingly places His warm hand on the cub's head, both bathed in heavenly warm light. Camera zooms in slowly to a cozy close-up, ending with the cub looking directly at the camera with a peaceful smile. Gentle ambient acoustic music sound. Pixar-style 3D animation, cinematic lighting, soft volumetric light, shallow depth of field, highly detailed fur and fabric, expressive eyes, warm color grade, main subject centered in frame, vertical 9:16. No text, no subtitles, no dialogue, no speech.",
+        "keywords": [
+          "let Jesus carry",
+          "comments"
+        ],
+        "transition_out": "none"
+      }
+    ]
+  },
+  "trends": [
+    {
+      "title": "Satan Laughed: \"There Is No Way Across\" | John 14:6",
+      "channel": "Epic Sky Music",
+      "views": 63099284,
+      "vph": 338335,
+      "tags": []
+    },
+    {
+      "title": "POWER OF JESUS ☝️#jesus #powerofjesus #jesuschrist #christian #christianquotes #godsplan #faith",
+      "channel": "Rihan zehen 02",
+      "views": 15517878,
+      "vph": 175500,
+      "tags": []
+    },
+    {
+      "title": "Barraram Jesus na festa de Jesus #shorts #jesus #fé #cristo #amor #paz #fyp #viral",
+      "channel": "ProfessorQi400",
+      "views": 3655078,
+      "vph": 103840,
+      "tags": []
+    },
+    {
+      "title": "POWER OF JESUS#jesus#powerofjesus#jesuschrist#christian#christianquotes#godsplan#faith#grace",
+      "channel": "Rishi IND 8c",
+      "views": 9332874,
+      "vph": 63971,
+      "tags": []
+    },
+    {
+      "title": "Jesus fez UMA pergunta no grupo e foi removido #jesus #família #shorts #cristo # amor #fé #fyp",
+      "channel": "ProfessorQi400",
+      "views": 884020,
+      "vph": 57743,
+      "tags": []
+    },
+    {
+      "title": "Yashu's Heart Is Full of Kindness! #jesusisking #godslove #jesuslovesyou #amen #christian #jesus",
+      "channel": "Jesus Everglow",
+      "views": 5585099,
+      "vph": 56292,
+      "tags": []
+    },
+    {
+      "title": "Not Everyone Deserves Your Kindness 💔 |  #animation #animatedshorts #moralstory #shorts",
+      "channel": "Harika souls",
+      "views": 10597955,
+      "vph": 50829,
+      "tags": [
+        "emotional"
+      ]
+    },
+    {
+      "title": "Togi Gifted His Shoe Polisher a BMW Car 😱🚗 | 3D Animation",
+      "channel": "Ravexap",
+      "views": 9628308,
+      "vph": 45464,
+      "tags": [
+        "togi",
+        "togi 3d",
+        "3d togi",
+        "togi animation",
+        "togi gift bmw",
+        "togi shoe polisher",
+        "togi bmw car",
+        "stoffer"
+      ]
+    }
+  ],
+  "validation_errors": [],
+  "updated": "2026-12-28T05:44:18+00:00"
+}
