@@ -1,8 +1,10 @@
 {
   "id": "20261228-0633",
-  "status": "awaiting_clips",
+  "status": "building",
   "created": "2026-12-28T06:33:42+00:00",
-  "clips": [],
+  "clips": [
+    "BAACAgUAAxkBAANNazJVpgXRI-MvyPjvizoF8JaySGQAApglAAKu0pFV_LjhEIEuBlw9BA"
+  ],
   "idea": {
     "topic": "Starting Over When You Feel Disqualified by Your Past Year",
     "angle": "Sitting alone in a car on a freezing December night, a young man weeps over a notebook of broken promises, believing the enemy's lie that he is too damaged to ever start fresh.",
@@ -172,5 +174,6 @@
     }
   ],
   "validation_errors": [],
-  "updated": "2026-12-28T06:33:42+00:00"
+  "updated": "2026-12-28T12:27:19+00:00",
+  "mode": "full"
 }
