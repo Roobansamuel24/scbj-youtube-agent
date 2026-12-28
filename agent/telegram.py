@@ -1,5 +1,6 @@
 """Minimal Telegram Bot API client (free; uses long-poll getUpdates, no server needed)."""
 import json
+import time
 import requests
 from . import config
 
@@ -10,13 +11,27 @@ def _url(method):
     return f"{API}/bot{config.TELEGRAM_BOT_TOKEN}/{method}"
 
 
+SAFE_TO_RETRY = {"getUpdates", "getMe", "getFile", "answerCallbackQuery"}
+
+
 def call(method, http_timeout=60, files=None, **params):
-    if files:
-        data = {k: (json.dumps(v) if isinstance(v, (dict, list)) else v) for k, v in params.items()}
-        r = requests.post(_url(method), data=data, files=files, timeout=http_timeout)
-    else:
-        r = requests.post(_url(method), json=params, timeout=http_timeout)
-    j = r.json()
+    """Read-only calls are retried on network blips; sends are not (to avoid duplicate messages)."""
+    tries = 4 if method in SAFE_TO_RETRY and not files else 1
+    for attempt in range(tries):
+        try:
+            if files:
+                data = {k: (json.dumps(v) if isinstance(v, (dict, list)) else v) for k, v in params.items()}
+                r = requests.post(_url(method), data=data, files=files, timeout=http_timeout)
+            else:
+                r = requests.post(_url(method), json=params, timeout=http_timeout)
+            if r.status_code >= 500:
+                raise requests.ConnectionError(f"Telegram server error {r.status_code}")
+            j = r.json()
+            break
+        except (requests.ConnectionError, requests.Timeout):
+            if attempt == tries - 1:
+                raise
+            time.sleep(3 * (attempt + 1))
     if not j.get("ok"):
         raise RuntimeError(f"Telegram {method} failed: {j.get('description')}")
     return j["result"]
