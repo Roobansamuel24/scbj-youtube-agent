@@ -46,18 +46,32 @@ def _models():
     return _cache
 
 
+PER_REQUEST = 150   # seconds one model may take to answer
+CALL_BUDGET = 420   # seconds for one question across all models
+
+
 def generate_json(prompt, temperature=0.9):
     """Ask Gemini for a JSON object; tries several free models with retries."""
     last = None
+    deadline = time.time() + CALL_BUDGET
     for model in _models():
+        if time.time() > deadline:
+            break
         for attempt in range(2):
+            left = deadline - time.time()
+            if left < 20:
+                break
             gen = {"temperature": temperature, "responseMimeType": "application/json"}
             try:
                 r = requests.post(f"{BASE}/models/{model}:generateContent",
                                   headers={"x-goog-api-key": config.GEMINI_API_KEY},
                                   json={"contents": [{"role": "user", "parts": [{"text": prompt}]}],
                                         "generationConfig": gen},
-                                  timeout=(15, 240))
+                                  timeout=(15, min(PER_REQUEST, left)))
+            except requests.exceptions.Timeout:
+                last = f"{model}: too slow (>{int(min(PER_REQUEST, left))}s)"
+                print("gemini:", last, "-> next model")
+                break                      # a slow model stays slow: move on
             except requests.exceptions.RequestException as e:
                 last = f"{model}: {type(e).__name__}"
                 print("gemini retry:", last)

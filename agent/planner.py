@@ -164,7 +164,7 @@ def make_plan(recent, feedback):
     if v:
         verse = {**v, "verified": True}
     errors = None
-    for _ in range(4):
+    for _ in range(3):
         script = write_script(idea, verse, errors)
         errors = validate(script, verse)
         if not errors:
