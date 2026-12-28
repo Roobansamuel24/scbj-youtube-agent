@@ -174,12 +174,12 @@
     }
   ],
   "validation_errors": [],
-  "updated": "2026-12-28T13:21:04+00:00",
+  "updated": "2026-12-28T13:29:35+00:00",
   "mode": "full",
   "preview_file_id": "BAACAgUAAxkDAANQazJWHs1rcSbS6jvJzUEe1vKtI-cAApolAAKu0pFVR6NuL8GnBec9BA",
   "duration": 45.02,
   "youtube_id": "KR80QYU31MM",
-  "ig_pending": true,
+  "ig_pending": false,
   "ig_reminders": 0,
   "ig_last": 1798464063.981487
 }
