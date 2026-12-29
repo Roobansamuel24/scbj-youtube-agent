@@ -103,6 +103,11 @@ def handle_text(s, ep, text):
     elif cmd == "/veo":
         tg.send("🎥 OK, writing a new episode with characters for you to make in Gemini (Veo)…")
         return "plan_veo"
+    elif cmd == "/rebuild" and ep and ep.get("production") == "auto":
+        ep["status"], ep["retry_at"], ep["build_tries"] = "building", 0, 0
+        state.save_ep(ep)
+        tg.send("🔁 Making it again now…")
+        return "build"
     elif cmd == "/rebuild" and ep and ep.get("clips"):
         ep["status"] = "building"
         state.save_ep(ep)
@@ -139,7 +144,7 @@ def handle_callback(s, ep, cb):
         tg.send("🙌 Great, it's on both platforms. See you at tomorrow's script!")
         return None
     if action == "rebuild":
-        ep["status"] = "building"
+        ep["status"], ep["retry_at"] = "building", 0
         state.save_ep(ep)
         return "build"
     return None
@@ -199,7 +204,10 @@ def do_poll(wait=0):
     ep = state.load_ep(s.get("current"))
     check_ig_reminder(ep)
     if ep and ep["status"] in ("building", "approved") and not next_action:
-        next_action = "build" if ep["status"] == "building" else "publish"
+        if ep["status"] == "approved":
+            next_action = "publish"
+        elif time.time() >= ep.get("retry_at", 0):
+            next_action = "build"
     if next_action in ("plan", "plan_auto", "plan_veo"):
         do_plan(force=True, mode={"plan_auto": "auto", "plan_veo": "veo"}.get(next_action))
         next_action = None
@@ -217,6 +225,21 @@ def render(ep):
         from . import stills
         try:
             clips, used = stills.make_clips(ep, work)
+        except stills.ImageServiceBusy as e:
+            ep["build_tries"] = ep.get("build_tries", 0) + 1
+            if ep["build_tries"] < 3:
+                ep["status"], ep["retry_at"] = "building", time.time() + 30 * 60
+                state.save_ep(ep)
+                if ep["build_tries"] == 1:
+                    tg.send(f"⏳ {esc(str(e))}. Finished images are kept; I'll try again in 30 minutes "
+                            "automatically.")
+                return None, None
+            ep["production"], ep["status"] = "veo", "awaiting_clips"
+            state.save_ep(ep)
+            tg.send("🙋 The free image service stayed busy for over an hour, so today's video moves to "
+                    "<b>Gemini (Veo)</b>. Here are the prompts:")
+            send_plan(ep)
+            return None, None
         except stills.PeopleInImages as e:
             ep["production"], ep["status"] = "veo", "awaiting_clips"
             state.save_ep(ep)

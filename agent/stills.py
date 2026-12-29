@@ -77,7 +77,7 @@ def gemini_image(prompt, refs, models):
 def pollinations(prompt, seed):
     url = ("https://image.pollinations.ai/prompt/" + urllib.parse.quote(prompt[:1500]) +
            f"?width=864&height=1536&seed={seed}&model=flux&nologo=true&enhance=false")
-    for attempt in range(4):
+    for attempt in range(10):                       # free service: be patient (~12 min max)
         try:
             r = requests.get(url, timeout=(15, 180))
             if r.status_code == 200 and r.headers.get("content-type", "").startswith("image"):
@@ -85,8 +85,12 @@ def pollinations(prompt, seed):
             print(f"pollinations HTTP {r.status_code}: {r.text[:120]}")
         except requests.RequestException as e:
             print(f"pollinations: {type(e).__name__}")
-        time.sleep(15 * (attempt + 1))
+        time.sleep(min(50 + 10 * attempt, 100))
     return None
+
+
+class ImageServiceBusy(RuntimeError):
+    pass
 
 
 def make_images(ep, work: Path):
@@ -99,6 +103,11 @@ def make_images(ep, work: Path):
     for i, s in enumerate(ep["script"]["shots"]):
         prompt = image_prompt(s["veo_prompt"], faceless=auto)
         p = work / f"still_{i}.png"
+        ok = work / f"still_{i}.ok"
+        if p.exists() and ok.exists():                # made and checked on an earlier try
+            paths.append(p)
+            used.append(ok.read_text() or "earlier")
+            continue
         for attempt in range(MAX_TRIES if auto else 1):
             data, src = (gemini_image(prompt, refs[:1], models) if models else (None, None))
             if models and not data:
@@ -106,7 +115,7 @@ def make_images(ep, work: Path):
             if not data:
                 data, src = pollinations(prompt, seed + 1000 * i + attempt), "pollinations-flux"
             if not data:
-                raise RuntimeError(f"No free image source answered for shot {i + 1}")
+                raise ImageServiceBusy(f"the free image service is busy (shot {i + 1})")
             p.write_bytes(data)
             Image.open(p).convert("RGB").save(p)
             if not auto or not has_people(p):
@@ -115,6 +124,7 @@ def make_images(ep, work: Path):
             time.sleep(46)
         else:
             raise PeopleInImages(f"shot {i + 1} kept showing people after {MAX_TRIES} tries")
+        ok.write_text(src)
         if not refs and src != "pollinations-flux":
             refs.append(p.read_bytes())
         paths.append(p)
