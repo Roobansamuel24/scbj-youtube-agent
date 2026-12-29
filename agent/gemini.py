@@ -46,11 +46,18 @@ def _models():
     return _cache
 
 
+def _parts(prompt, images):
+    import base64
+    parts = [{"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(b).decode()}}
+             for b in (images or [])]
+    return parts + [{"text": prompt}]
+
+
 PER_REQUEST = 150   # seconds one model may take to answer
 CALL_BUDGET = 420   # seconds for one question across all models
 
 
-def generate_json(prompt, temperature=0.9):
+def generate_json(prompt, temperature=0.9, images=None):
     """Ask Gemini for a JSON object; tries several free models with retries."""
     last = None
     deadline = time.time() + CALL_BUDGET
@@ -65,7 +72,7 @@ def generate_json(prompt, temperature=0.9):
             try:
                 r = requests.post(f"{BASE}/models/{model}:generateContent",
                                   headers={"x-goog-api-key": config.GEMINI_API_KEY},
-                                  json={"contents": [{"role": "user", "parts": [{"text": prompt}]}],
+                                  json={"contents": [{"role": "user", "parts": _parts(prompt, images)}],
                                         "generationConfig": gen},
                                   timeout=(15, min(PER_REQUEST, left)))
             except requests.exceptions.Timeout:

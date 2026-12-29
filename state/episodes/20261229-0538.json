@@ -1,6 +1,6 @@
 {
   "id": "20261229-0538",
-  "status": "awaiting_approval",
+  "status": "replaced",
   "created": "2026-12-29T05:38:48+00:00",
   "clips": [],
   "idea": {
@@ -198,5 +198,6 @@
     "pollinations-flux"
   ],
   "preview_file_id": "BAACAgUAAxkDAANdazNJXHi_6lto4ZADATmZaT6E9g8AAtsmAAKu0plVMMG5sei_DR09BA",
-  "duration": 40.08
+  "duration": 40.08,
+  "replaced_reason": "free images showed people"
 }

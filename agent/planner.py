@@ -57,13 +57,19 @@ def _season():
 
 AUTO_RULES = """AUTO MODE (overrides the Veo wording above): each shot becomes ONE still image that
 the editor animates with slow camera moves, so veo_prompt must describe ONE strong, simple still
-composition (no action sequence, no camera directions, no sound). NO VISIBLE FACES ANYWHERE:
-show people only from behind, as dark silhouettes against light, as hands or feet, or tiny in
-the distance. Jesus appears only from behind, as a silhouette in golden light, or as his hands.
-Lean on symbols, places and light (rain on a window, an empty chair, a road at dawn, a cross on
-a hill at sunrise, a candle in the dark). Never use the words face, eyes, smile, tears, cheek,
-expression or gaze. character_sheets still describe clothing, hair and build for consistency."""
+composition (no action sequence, no camera directions, no sound).
+NO PEOPLE AT ALL - not even from behind, no silhouettes, no hands, no feet, no Jesus figure, no
+shepherd. Tell the human story ONLY through places, objects, nature, weather and light, the
+traces a person leaves: an unmade bed, a cold cup of coffee, a phone glowing on the floor at 3 am,
+a journal with crossed-out goals, a coat on a hook, footprints in snow, an empty chair at a
+dinner table, rain on a window, a door opening to warm light, a road at dawn, a cross on a hill at
+sunrise, a candle in the dark, an open Bible in morning light, a lighthouse in a storm.
+Jesus is present through light, the cross, an open door, or Scripture - never as a body.
+character_sheets must be an empty list []. Never use words for people or body parts."""
 
+PEOPLE_WORDS = ("man", "men", "woman", "women", "boy", "girl", "person", "people", "adult", "child",
+                "kid", "figure", "silhouette", "he", "she", "his", "her", "him", "they", "hand", "hands",
+                "feet", "foot", "body", "jesus", "shepherd", "someone", "student", "father", "mother")
 FACE_WORDS = ("face", "faces", "eyes", "eye", "smile", "smiles", "smiling", "cheek", "cheeks", "lips",
               "mouth", "expression", "expressions", "gaze", "gazing", "tear", "tears", "tearful", "frown")
 
@@ -151,10 +157,12 @@ ANIMALS = ("lamb", "sheep", "puppy", "dog", "cat", "kitten", "bunny", "rabbit", 
 def validate(script, verse, mode="veo"):
     errs = []
     if mode == "auto":
-        bad = sorted({w for sh in script.get("shots", []) for w in FACE_WORDS
+        bad = sorted({w for sh in script.get("shots", []) for w in FACE_WORDS + PEOPLE_WORDS
                       if re.search(rf"\b{w}\b", sh.get("veo_prompt", "").lower())})
+        if script.get("character_sheets"):
+            errs.append("auto mode: character_sheets must be []")
         if bad:
-            errs.append("auto mode: no visible faces, remove these words from veo_prompt: " + ", ".join(bad))
+            errs.append("auto mode: NO people or body parts at all, remove these words from veo_prompt: " + ", ".join(bad))
     chars = " ".join(f"{c.get('name', '')} {c.get('description', '')}"
                      for c in script.get("character_sheets", [])).lower()
     found = [a for a in ANIMALS if re.search(rf"\b{a}s?\b", chars)]

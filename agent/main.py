@@ -215,7 +215,15 @@ def render(ep):
     work.mkdir(parents=True, exist_ok=True)
     if ep.get("production") == "auto" and not ep.get("clips"):
         from . import stills
-        clips, used = stills.make_clips(ep, work)
+        try:
+            clips, used = stills.make_clips(ep, work)
+        except stills.PeopleInImages as e:
+            ep["production"], ep["status"] = "veo", "awaiting_clips"
+            state.save_ep(ep)
+            tg.send(f"🙋 The free images kept showing people ({esc(str(e))}), so this one moves to "
+                    "<b>Gemini (Veo)</b>. Here are the prompts:")
+            send_plan(ep)
+            return None, None
         ep["image_sources"] = used
         return editor.build(ep, clips, work)
     clips = [tg.download(fid, work / f"clip_{i}.mp4") for i, fid in enumerate(ep["clips"])]
@@ -233,6 +241,8 @@ def do_build():
         print("nothing to build")
         return
     out, dur = render(ep)
+    if out is None:
+        return
     sc = ep["script"]
     res = tg.send_video(out, caption=f"🎬 <b>{esc(sc['title'])}</b>\n{dur:.0f}s · review and choose:",
                         buttons=[[("✅ Approve & post", f"approve:{ep['id']}")],

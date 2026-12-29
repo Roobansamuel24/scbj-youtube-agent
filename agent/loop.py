@@ -8,7 +8,7 @@ import requests
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from . import config, state
-from .main import run, do_poll
+from .main import run, do_poll, do_plan
 from . import telegram as tg
 
 PULL_EVERY = 300
@@ -78,6 +78,12 @@ def main():
         if nxt in ("build", "publish"):
             save("poll")
             run(nxt)
+        pend = state.load().get("pending_plan")
+        if pend:
+            s = state.load()
+            s.pop("pending_plan", None)
+            state.save(s)
+            run("plan", lambda: do_plan(force=True, mode=pend if pend in ("auto", "veo") else None))
         day = plan_due()
         if day:
             s = state.load()

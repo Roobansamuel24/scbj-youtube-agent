@@ -1,6 +1,7 @@
 """Free automatic fallback: make each shot from a generated 3D still + cinematic camera motion.
 Images: Gemini image model (free tier, if this key has one) -> Pollinations.ai (free, no key)."""
 import base64
+import math
 import random
 import re
 import subprocess
@@ -16,17 +17,21 @@ STILL_STYLE = ("cinematic still frame from a Pixar-style 3D animated feature fil
                "soft volumetric light, shallow depth of field, highly detailed skin, hair and fabric, "
                "expressive face, warm color grade, vertical 9:16 composition, subject centered, "
                "no text, no letters, no watermark")
-MOVES = ["push_in", "rise", "pan_right", "pull_out", "pan_left", "push_in"]
+MOVES = ["hook", "rise", "pan_right", "pull_out", "pan_left", "push_in"]
+MAX_TRIES = 3
 
 
-FACELESS = ("no visible faces, people only seen from behind or as silhouettes, ")
+FACELESS = ("empty uninhabited scene, no people, no humans, no figures, no hands, ")
 
 
 def image_prompt(veo_prompt, faceless=False):
     t = veo_prompt.split("Pixar-style 3D animation")[0]
     sents = re.split(r"(?<=[.!?])\s+", t)
     keep = [s for s in sents if not re.match(r"\s*(Camera|Ambient|Sound|Music)\b", s, re.I)]
-    return " ".join(keep).strip() + " " + (FACELESS if faceless else "") + STILL_STYLE
+    body = " ".join(keep).strip()
+    if faceless:
+        body = "An empty scene with nobody in it: " + body
+    return body + " " + (FACELESS if faceless else "") + STILL_STYLE
 
 
 # ------------------------------------------------------------------ image sources
@@ -90,18 +95,26 @@ def make_images(ep, work: Path):
     print("image models:", models or "none")
     seed = random.randint(1, 10 ** 6)
     refs, paths, used = [], [], []
+    auto = ep.get("production") == "auto"
     for i, s in enumerate(ep["script"]["shots"]):
-        prompt = image_prompt(s["veo_prompt"], faceless=ep.get("production") == "auto")
-        data, src = (gemini_image(prompt, refs[:1], models) if models else (None, None))
-        if models and not data:
-            models = []          # no free image quota on this key today: stop asking Gemini
-        if not data:
-            data, src = pollinations(prompt, seed), "pollinations-flux"
-        if not data:
-            raise RuntimeError(f"No free image source answered for shot {i + 1}")
+        prompt = image_prompt(s["veo_prompt"], faceless=auto)
         p = work / f"still_{i}.png"
-        p.write_bytes(data)
-        Image.open(p).convert("RGB").save(p)
+        for attempt in range(MAX_TRIES if auto else 1):
+            data, src = (gemini_image(prompt, refs[:1], models) if models else (None, None))
+            if models and not data:
+                models = []          # no free image quota on this key today: stop asking Gemini
+            if not data:
+                data, src = pollinations(prompt, seed + 1000 * i + attempt), "pollinations-flux"
+            if not data:
+                raise RuntimeError(f"No free image source answered for shot {i + 1}")
+            p.write_bytes(data)
+            Image.open(p).convert("RGB").save(p)
+            if not auto or not has_people(p):
+                break
+            print(f"shot {i + 1}: people found, redrawing ({attempt + 1}/{MAX_TRIES})")
+            time.sleep(46)
+        else:
+            raise PeopleInImages(f"shot {i + 1} kept showing people after {MAX_TRIES} tries")
         if not refs and src != "pollinations-flux":
             refs.append(p.read_bytes())
         paths.append(p)
@@ -109,6 +122,41 @@ def make_images(ep, work: Path):
         if i < len(ep["script"]["shots"]) - 1 and src == "pollinations-flux":
             time.sleep(46)       # free tier: 1 image per 45 s
     return paths, used
+
+
+# ------------------------------------------------------------------ people check
+class PeopleInImages(RuntimeError):
+    pass
+
+
+def has_people(path):
+    """True if the image shows any person, face, hand or body. Gemini looks first; OpenCV is the backup."""
+    from io import BytesIO
+    im = Image.open(path).convert("RGB")
+    im.thumbnail((768, 768))
+    buf = BytesIO()
+    im.save(buf, "JPEG", quality=85)
+    if config.GEMINI_API_KEY:
+        try:
+            r = gemini.generate_json(
+                "Look carefully at this image. Does it show ANY human or human-like character: a face, "
+                "a head, a person (even small, far away, from behind or as a silhouette), hands, arms, "
+                "feet or a body? Statues, paintings and reflections of people count too. Return JSON "
+                '{"people": true or false, "what": "short reason"}', temperature=0.0, images=[buf.getvalue()])
+            print(f"  people check {Path(path).name}: {r}")
+            return bool(r.get("people"))
+        except Exception as e:
+            print("  Gemini people check failed, using OpenCV:", e)
+    try:
+        import cv2
+        g = cv2.equalizeHist(cv2.cvtColor(cv2.imread(str(path)), cv2.COLOR_BGR2GRAY))
+        ms = int(min(g.shape) * 0.06)
+        for f in ("haarcascade_frontalface_default.xml", "haarcascade_profileface.xml"):
+            if len(cv2.CascadeClassifier(cv2.data.haarcascades + f).detectMultiScale(g, 1.1, 6, minSize=(ms, ms))):
+                return True
+    except Exception as e:
+        print("  OpenCV check failed:", e)
+    return False
 
 
 # ------------------------------------------------------------------ motion
@@ -124,13 +172,43 @@ def _leak(path):
     return path
 
 
+def _particles(path, seconds=6, fps=FPS):
+    """Loopable golden dust / bokeh drifting upward on black (screen-blended, so black = no change)."""
+    if path.exists():
+        return path
+    import numpy as np
+    w, h, n = W // 2, H // 2, int(seconds * fps)
+    rng = np.random.default_rng(7)
+    pts = [(rng.uniform(0, w), rng.uniform(0, h), rng.uniform(1.2, 4.5), rng.uniform(0.25, 0.9),
+            rng.uniform(0, 6.28), rng.uniform(0.3, 1.0)) for _ in range(46)]
+    frames = path.parent / "_pfr"
+    frames.mkdir(exist_ok=True)
+    for f in range(n):
+        t = f / n
+        im = Image.new("RGB", (w, h), (0, 0, 0))
+        d = ImageDraw.Draw(im)
+        for x, y, r, sp, ph, br in pts:
+            yy = (y - t * h * sp) % h                     # whole drift loops exactly
+            xx = x + 10 * math.sin(2 * math.pi * t * 2 + ph)
+            a = br * (0.6 + 0.4 * math.sin(2 * math.pi * t * 3 + ph))
+            col = (int(255 * a), int(200 * a), int(120 * a))
+            d.ellipse([xx - r, yy - r, xx + r, yy + r], fill=col)
+        im.filter(ImageFilter.GaussianBlur(1.6)).save(frames / f"{f:04d}.png")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(fps), "-i", str(frames / "%04d.png"),
+                    "-vf", f"scale={W}:{H}", "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", str(path)],
+                   check=True)
+    return path
+
+
 def make_clip(img, out, move, dur=8.0, work=None):
     """Smooth Ken Burns move on a high-res still, a gentle breathing light and a drifting light leak."""
     z = 0.14
     big = f"scale={int(W * 1.25)}:{int(H * 1.25)}:force_original_aspect_ratio=increase:flags=lanczos,crop={int(W * 1.25)}:{int(H * 1.25)}"
     p = f"(t/{dur})"
     e = f"(0.5-0.5*cos(PI*{p}))"                      # ease in-out
-    if move == "push_in":
+    if move == "hook":                                  # faster, deeper push for the first 3 seconds
+        sc, x, y = f"1+0.22*(1-pow(1-{p},2.2))", "(iw-ow)/2", "(ih-oh)/2"
+    elif move == "push_in":
         sc, x, y = f"1+{z}*{e}", "(iw-ow)/2", "(ih-oh)/2"
     elif move == "pull_out":
         sc, x, y = f"1+{z}-{z}*{e}", "(iw-ow)/2", "(ih-oh)/2"
@@ -141,12 +219,16 @@ def make_clip(img, out, move, dur=8.0, work=None):
     else:  # rise
         sc, x, y = "1.06", "(iw-ow)/2", f"(ih-oh)*(1-{e})"
     leak = _leak((work or Path(out).parent) / "_leak.png")
+    dust = _particles((work or Path(out).parent) / "_dust.mp4")
     fc = (f"[0:v]{big},scale=w='trunc({W}*({sc})/2)*2':h='trunc({H}*({sc})/2)*2':eval=frame:flags=bicubic,"
           f"crop={W}:{H}:x='{x}':y='{y}',eq=brightness='0.015*sin(2*PI*t/5)':eval=frame,setsar=1[b];"
           f"[1:v]scale={W * 2}:{H},crop={W}:{H}:x='({W})*t/{dur}':y=0,format=gbrp[l];"
-          f"[b]format=gbrp[bb];[bb][l]blend=all_mode=screen:all_opacity=0.18,format=yuv420p[v]")
+          f"[2:v]format=gbrp,trim=duration={dur},setpts=PTS-STARTPTS[d];"
+          f"[b]format=gbrp[bb];[bb][l]blend=all_mode=screen:all_opacity=0.18[bl];"
+          f"[bl][d]blend=all_mode=screen:all_opacity=0.55,format=yuv420p[v]")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-framerate", str(FPS), "-t", f"{dur}",
                     "-i", str(img), "-loop", "1", "-framerate", str(FPS), "-t", f"{dur}", "-i", str(leak),
+                    "-stream_loop", "-1", "-i", str(dust),
                     "-filter_complex", fc, "-map", "[v]", "-r", str(FPS), "-c:v", "libx264", "-preset", "veryfast",
                     "-crf", "16", "-t", f"{dur}", str(out)], check=True)
     return Path(out)
