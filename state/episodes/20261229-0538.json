@@ -1,6 +1,6 @@
 {
   "id": "20261229-0538",
-  "status": "building",
+  "status": "awaiting_approval",
   "created": "2026-12-29T05:38:48+00:00",
   "clips": [],
   "idea": {
@@ -188,5 +188,15 @@
     }
   ],
   "validation_errors": [],
-  "updated": "2026-12-29T05:38:48+00:00"
+  "updated": "2026-12-29T05:47:09+00:00",
+  "image_sources": [
+    "pollinations-flux",
+    "pollinations-flux",
+    "pollinations-flux",
+    "pollinations-flux",
+    "pollinations-flux",
+    "pollinations-flux"
+  ],
+  "preview_file_id": "BAACAgUAAxkDAANdazNJXHi_6lto4ZADATmZaT6E9g8AAtsmAAKu0plVMMG5sei_DR09BA",
+  "duration": 40.08
 }
