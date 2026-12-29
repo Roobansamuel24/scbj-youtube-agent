@@ -1,0 +1,192 @@
+{
+  "id": "20261229-0538",
+  "status": "building",
+  "created": "2026-12-29T05:38:48+00:00",
+  "clips": [],
+  "idea": {
+    "topic": "When You Feel Like You Wasted Another Year",
+    "angle": "You promised God 2026 would finally be different, but as the clock runs out, Jesus isn't counting your broken promises—He is waiting to rewrite your story.",
+    "verse_ref": "2 Corinthians 5:17",
+    "trend_fit": "Capitalizes on late-December anxiety and viral spiritual turnaround hooks (like 'There Is No Way Across') by confronting the universal ache of ending the year in guilt and revealing Christ's power to make all things completely new.",
+    "characters": [
+      "Young adult (seen from behind, trembling hands, silhouettes)",
+      "Jesus (luminous silhouette, gentle scarred hands, golden light)"
+    ],
+    "mode": "auto"
+  },
+  "verse": {
+    "reference": "2 Corinthians 5:17",
+    "text": "Therefore if anyone is in Christ, he is a new creation. The old things have passed away. Behold, all things have become new.",
+    "verified": true
+  },
+  "script": {
+    "title": "When You Feel Like You Wasted Another Year | Jesus Gives Hope",
+    "description": "If you feel like you failed your goals and broke your promises to God this year, remember that Jesus is not counting your mistakes. He is ready to give you a clean slate and a fresh beginning.",
+    "hashtags": [
+      "#shorts",
+      "#Jesus",
+      "#Faith",
+      "#Christianity",
+      "#Forgiveness"
+    ],
+    "tags": [
+      "Jesus",
+      "God",
+      "Christian Shorts",
+      "Return to Jesus",
+      "Faith in God",
+      "Wasted Year",
+      "Forgiveness",
+      "Bible Verse",
+      "2 Corinthians 5 17",
+      "Hope",
+      "New Beginning"
+    ],
+    "pinned_comment": "No matter how much time feels lost, Jesus makes all things new. Type 'Amen' if you are trusting Him for a fresh start! 🙏",
+    "character_sheets": [
+      {
+        "name": "Young Adult",
+        "description": "A young adult figure of slim build wearing a worn charcoal gray hoodie and dark denim jeans. Always seen from behind, as hands, or in silhouette."
+      },
+      {
+        "name": "Jesus",
+        "description": "A tall, gentle figure wearing a simple woven off-white robe with a golden sash. Radiant golden light surrounds Him. Always depicted as a silhouette from behind or through scarred gentle hands."
+      }
+    ],
+    "quote": {
+      "text": "Therefore if anyone is in Christ, he is a new creation. The old things have passed away.",
+      "ref": "2 Corinthians 5:17"
+    },
+    "shots": [
+      {
+        "voiceover": "As another year ends, do you feel like you broke every promise you made to God?",
+        "veo_prompt": "A young adult wearing a worn charcoal gray hoodie and dark denim jeans, seen from behind, sitting motionless at the edge of a bed in a dim, dark bedroom. A desk clock glows faintly nearby. Moody atmospheric darkness, deep black and cold shadows contrast with a sliver of window light. Pixar-style 3D animation, cinematic lighting, soft volumetric light, shallow depth of field, highly detailed skin, hair and fabric, warm color grade, main subject centered in frame, vertical 9:16. No text, no subtitles, no dialogue, no speech.",
+        "keywords": [
+          "another year",
+          "broke every promise"
+        ],
+        "transition_out": "dissolve"
+      },
+      {
+        "voiceover": "You wanted to change, but guilt whispers that you wasted too much time to start over.",
+        "veo_prompt": "Close-up of trembling human hands with light skin tone wearing a dark charcoal sleeve, holding a worn brown leather journal on a rustic wooden desk. Cold blue moonlight filters through a rainy windowpane in the background. Pixar-style 3D animation, cinematic lighting, soft volumetric light, shallow depth of field, highly detailed skin, hair and fabric, warm color grade, main subject centered in frame, vertical 9:16. No text, no subtitles, no dialogue, no speech.",
+        "keywords": [
+          "guilt whispers",
+          "start over"
+        ],
+        "transition_out": "smoothup"
+      },
+      {
+        "voiceover": "But Jesus is not standing over you with a list of your failures.",
+        "veo_prompt": "A luminous silhouette of a tall figure wearing a simple woven off-white robe with a golden sash, seen entirely from behind. Standing at an open arched doorway that radiates brilliant golden volumetric light into a shadowy room. Pixar-style 3D animation, cinematic lighting, soft volumetric light, shallow depth of field, highly detailed skin, hair and fabric, warm color grade, main subject centered in frame, vertical 9:16. No text, no subtitles, no dialogue, no speech.",
+        "keywords": [
+          "Jesus",
+          "failures"
+        ],
+        "transition_out": "fadewhite"
+      },
+      {
+        "voiceover": "Scripture says, 'Therefore if anyone is in Christ, he is a new creation. The old things have passed away.'",
+        "veo_prompt": "Extreme close-up of gentle hands with faint scars on the palms, wearing off-white woven sleeves, reaching down in golden light to clasp a pair of trembling hands wearing a charcoal hoodie sleeve. Golden light particles fill the scene. Pixar-style 3D animation, cinematic lighting, soft volumetric light, shallow depth of field, highly detailed skin, hair and fabric, warm color grade, main subject centered in frame, vertical 9:16. No text, no subtitles, no dialogue, no speech.",
+        "keywords": [
+          "new creation",
+          "passed away"
+        ],
+        "transition_out": "dissolve"
+      },
+      {
+        "voiceover": "He is not counting your broken promises; He is waiting to give you a fresh heart.",
+        "veo_prompt": "Full shot from behind of a young adult wearing a dark charcoal hoodie, standing motionless on a grassy hilltop looking toward a radiant sunrise horizon. Golden sunlight beams pierce through soft morning mist across rolling green hills. Pixar-style 3D animation, cinematic lighting, soft volumetric light, shallow depth of field, highly detailed skin, hair and fabric, warm color grade, main subject centered in frame, vertical 9:16. No text, no subtitles, no dialogue, no speech.",
+        "keywords": [
+          "broken promises",
+          "fresh heart"
+        ],
+        "transition_out": "smoothright"
+      },
+      {
+        "voiceover": "Turn to Jesus today. Leave a prayer in the comments, and share this with someone who needs hope.",
+        "veo_prompt": "Close-up of a rustic wooden table with an open Bible illuminated by soft golden sunlight. A small burning candle rests nearby with a gentle flame. Warm, peaceful atmosphere with glowing ambient dust motes. Pixar-style 3D animation, cinematic lighting, soft volumetric light, shallow depth of field, highly detailed skin, hair and fabric, warm color grade, main subject centered in frame, vertical 9:16. No text, no subtitles, no dialogue, no speech.",
+        "keywords": [
+          "Turn to Jesus",
+          "needs hope"
+        ],
+        "transition_out": "none"
+      }
+    ]
+  },
+  "production": "auto",
+  "trends": [
+    {
+      "title": "Satan Laughed: \"There Is No Way Across\" | John 14:6",
+      "channel": "Epic Sky Music",
+      "views": 65604742,
+      "vph": 311661,
+      "tags": []
+    },
+    {
+      "title": "POWER OF JESUS 🙏🔥 | #Jesus #Shorts #youtubeshortfeed",
+      "channel": "3D Animation videos",
+      "views": 2623630,
+      "vph": 161306,
+      "tags": []
+    },
+    {
+      "title": "POWER OF JESUS ☝️#jesus #powerofjesus #jesuschrist #christian #christianquotes #godsplan #faith",
+      "channel": "Rihan zehen 02",
+      "views": 15628621,
+      "vph": 139018,
+      "tags": []
+    },
+    {
+      "title": "1% Battery. One Step From Hell. ✝️#shorts #animatedstory #christmas #jesus #devil",
+      "channel": "Faith Animations",
+      "views": 661603,
+      "vph": 69604,
+      "tags": [
+        "stickman animation",
+        "jesus",
+        "god",
+        "christian animation",
+        "christian shorts",
+        "jesus vs devil",
+        "god vs devil",
+        "666"
+      ]
+    },
+    {
+      "title": "Barraram Jesus na festa de Jesus #shorts #jesus #fé #cristo #amor #paz #fyp #viral",
+      "channel": "ProfessorQi400",
+      "views": 4099037,
+      "vph": 69241,
+      "tags": []
+    },
+    {
+      "title": "Jesus Lives in My Heart 🙏✝️ His Love Is Eternal ❤️ #Jesus #Christian #Faith #art #shorts",
+      "channel": "FaithGlow Art",
+      "views": 4923540,
+      "vph": 62081,
+      "tags": []
+    },
+    {
+      "title": "POWER OF JESUS#jesus#powerofjesus#jesuschrist#christian#christianquotes#godsplan#faith#grace",
+      "channel": "Rishi IND 8c",
+      "views": 9541176,
+      "vph": 56160,
+      "tags": []
+    },
+    {
+      "title": "Incredible Jesus Christ Drawing ✝️❤️ You Will Love This Art! 😍🙏#Jesus #Drawing #Shorts #Viral",
+      "channel": "Surbhi Fine Art",
+      "views": 3629244,
+      "vph": 53498,
+      "tags": [
+        "shorts",
+        "viral",
+        "trading",
+        "youtube shorts"
+      ]
+    }
+  ],
+  "validation_errors": [],
+  "updated": "2026-12-29T05:38:48+00:00"
+}
