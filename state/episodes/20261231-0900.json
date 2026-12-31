@@ -1,6 +1,6 @@
 {
   "id": "20261231-0900",
-  "status": "approved",
+  "status": "posted",
   "production": "veo",
   "created": "2026-12-31T09:00:00+00:00",
   "clips": [
@@ -102,7 +102,11 @@
   "validation_errors": [],
   "written_by": "claude (hand-written NYE special)",
   "mode": "full",
-  "updated": "2026-12-31T12:13:33+00:00",
+  "updated": "2026-12-31T12:13:46+00:00",
   "preview_file_id": "BAACAgUAAxkDAAN5azYZYd7pFyLZw04c78VCubE2D6YAAkwmAAL_LbBVnVAZmA8CtLo9BA",
-  "duration": 44.04
+  "duration": 44.04,
+  "youtube_id": "FODL1enaDX4",
+  "ig_pending": true,
+  "ig_reminders": 0,
+  "ig_last": 1798719225.5134861
 }
