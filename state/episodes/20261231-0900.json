@@ -1,0 +1,102 @@
+{
+  "id": "20261231-0900",
+  "status": "awaiting_clips",
+  "production": "veo",
+  "created": "2026-12-31T09:00:00+00:00",
+  "clips": [],
+  "idea": {
+    "topic": "The last night of the year: giving Jesus your list of failures",
+    "angle": "At 11:58 PM on New Year's Eve, Leah sits alone on a rooftop clutching a page of broken 2026 promises. Jesus sits beside her; at midnight he turns the page into golden sparks among the fireworks and hands her a clean notebook. Sunrise: a new start.",
+    "verse_ref": "Lamentations 3:22-23",
+    "trend_fit": "New Year's Eve is the most searched 'fresh start' moment of the year; countdown + fireworks + emotional reveal is the top-performing New Year Shorts format.",
+    "characters": [
+      "Leah",
+      "Jesus"
+    ]
+  },
+  "verse": {
+    "reference": "Lamentations 3:22-23",
+    "text": "It is because of Yahweh’s loving kindnesses that we are not consumed, because his compassion doesn’t fail. They are new every morning. Great is your faithfulness.",
+    "verified": true,
+    "translation": "WEB"
+  },
+  "script": {
+    "title": "Last Night of 2026? Give Jesus Your Broken Promises",
+    "description": "If you're ending this year carrying every broken promise and regret, this is for you.\nHis compassion doesn't fail. His mercies are new every morning, including the first morning of 2027.\nYour story isn't over. You can still come back to Jesus.",
+    "hashtags": [
+      "#shorts",
+      "#Jesus",
+      "#NewYear2027",
+      "#NewBeginnings",
+      "#ChristianMotivation"
+    ],
+    "tags": [
+      "Jesus",
+      "New Year 2027",
+      "New Year with God",
+      "fresh start",
+      "Lamentations 3:22-23",
+      "new every morning",
+      "Christian animation",
+      "Christian motivation",
+      "forgiveness",
+      "hope in Christ",
+      "Still Coming Back"
+    ],
+    "pinned_comment": "Leave your 2026 with Jesus tonight. Type “Amen” and tell Him one thing you're giving Him for the new year. 🙏✨",
+    "character_sheets": [
+      {
+        "name": "Leah",
+        "description": "a 22-year-old young woman with warm brown skin, long dark curly hair tied in a loose low bun with a few curls falling around her face, soft dark brown eyes, wearing an oversized cream wool coat over a black turtleneck and a thin golden-yellow knit scarf"
+      },
+      {
+        "name": "Jesus",
+        "description": "a gentle man in his early thirties with warm olive-toned skin, kind brown eyes, a neatly trimmed dark beard, wavy shoulder-length dark brown hair, wearing a simple off-white linen robe that glows with a soft golden warmth"
+      }
+    ],
+    "quote": {
+      "text": "His compassion doesn't fail. They are new every morning. Great is your faithfulness.",
+      "ref": "Lamentations 3:22-23"
+    },
+    "shots": [
+      {
+        "voiceover": "It's the last night of the year… and you're still carrying every mistake from it.",
+        "veo_prompt": "Leah, a 22-year-old young woman with warm brown skin, long dark curly hair tied in a loose low bun with a few curls falling around her face, soft dark brown eyes, wearing an oversized cream wool coat over a black turtleneck and a thin golden-yellow knit scarf, sits alone on a city rooftop ledge at 11:58 PM on New Year's Eve, knees pulled up, clutching a crumpled handwritten page full of crossed-out lines. Behind her the city glows with thousands of warm lights and distant party windows. Her phone lights up beside her with buzzing notifications she ignores. Her eyes are wet, her breath fogs in the cold air. Camera starts wide behind her shoulder, then slowly circles around to her sad face. Ambient sound of distant city celebrations and cold wind. Pixar-style 3D animation, cinematic lighting, soft volumetric light, shallow depth of field, highly detailed skin, hair and fabric, expressive faces and eyes, warm color grade, main subject centered in frame, vertical 9:16. No text, no subtitles, no dialogue, no speech.",
+        "keywords": [
+          "last night",
+          "mistake"
+        ],
+        "transition_out": "dissolve"
+      },
+      {
+        "voiceover": "You promised God you'd change. You didn't. And now you think He's finished with you.",
+        "veo_prompt": "Leah, a 22-year-old young woman with warm brown skin, long dark curly hair tied in a loose low bun with a few curls falling around her face, soft dark brown eyes, wearing an oversized cream wool coat over a black turtleneck and a thin golden-yellow knit scarf, on the same rooftop at night, crumples the handwritten page tighter and lowers her head as a tear falls. Then a warm golden glow appears beside her: Jesus, a gentle man in his early thirties with warm olive-toned skin, kind brown eyes, a neatly trimmed dark beard, wavy shoulder-length dark brown hair, wearing a simple off-white linen robe that glows with a soft golden warmth, sits down next to her on the ledge and gently places his hand on her shoulder. She slowly looks up at him, surprised, the city lights glowing behind them. Camera slowly pushes in on the two of them. Ambient sound of soft wind and a faint distant countdown crowd. Pixar-style 3D animation, cinematic lighting, soft volumetric light, shallow depth of field, highly detailed skin, hair and fabric, expressive faces and eyes, warm color grade, main subject centered in frame, vertical 9:16. No text, no subtitles, no dialogue, no speech.",
+        "keywords": [
+          "promised",
+          "finished"
+        ],
+        "transition_out": "dissolve"
+      },
+      {
+        "voiceover": "But Scripture says, “His compassion doesn't fail. They are new every morning. Great is your faithfulness.”",
+        "veo_prompt": "At the stroke of midnight, golden fireworks burst over the city skyline. Jesus, a gentle man in his early thirties with warm olive-toned skin, kind brown eyes, a neatly trimmed dark beard, wavy shoulder-length dark brown hair, wearing a simple off-white linen robe that glows with a soft golden warmth, sitting on the rooftop ledge, gently takes the crumpled page from the hands of Leah, a 22-year-old young woman with warm brown skin, long dark curly hair tied in a loose low bun with a few curls falling around her face, soft dark brown eyes, wearing an oversized cream wool coat over a black turtleneck and a thin golden-yellow knit scarf. In his hands the page dissolves into glowing golden sparks that float up and join the fireworks. He places a fresh, clean cream-colored notebook in her hands. Her face fills with wonder, firework light reflecting in her eyes. Camera slowly rises from their hands to the sky full of golden fireworks. Ambient sound of fireworks and cheering in the distance. Pixar-style 3D animation, cinematic lighting, soft volumetric light, shallow depth of field, highly detailed skin, hair and fabric, expressive faces and eyes, warm color grade, main subject centered in frame, vertical 9:16. No text, no subtitles, no dialogue, no speech.",
+        "keywords": [
+          "compassion",
+          "new every morning"
+        ],
+        "transition_out": "fade"
+      },
+      {
+        "voiceover": "Your story isn't over. Start this new year with Jesus. Type “Amen” if you're coming back.",
+        "veo_prompt": "Early morning of New Year's Day on the same rooftop: the first golden sunrise breaks over the city. Leah, a 22-year-old young woman with warm brown skin, long dark curly hair tied in a loose low bun with a few curls falling around her face, soft dark brown eyes, wearing an oversized cream wool coat over a black turtleneck and a thin golden-yellow knit scarf, stands at the railing holding the clean cream notebook to her chest, smiling peacefully through tears. Beside her stands Jesus, a gentle man in his early thirties with warm olive-toned skin, kind brown eyes, a neatly trimmed dark beard, wavy shoulder-length dark brown hair, wearing a simple off-white linen robe that glows with a soft golden warmth, looking at the sunrise with her. Warm sunbeams form a soft cross-shaped glow behind them. Camera slowly pulls back to a wide shot of both of them silhouetted against the golden sky. Ambient sound of a gentle morning breeze and birds. Pixar-style 3D animation, cinematic lighting, soft volumetric light, shallow depth of field, highly detailed skin, hair and fabric, expressive faces and eyes, warm color grade, main subject centered in frame, vertical 9:16. No text, no subtitles, no dialogue, no speech.",
+        "keywords": [
+          "story isn't over",
+          "Amen"
+        ],
+        "transition_out": "fade"
+      }
+    ]
+  },
+  "validation_errors": [],
+  "written_by": "claude (hand-written NYE special)"
+}
