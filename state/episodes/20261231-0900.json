@@ -1,6 +1,6 @@
 {
   "id": "20261231-0900",
-  "status": "building",
+  "status": "awaiting_approval",
   "production": "veo",
   "created": "2026-12-31T09:00:00+00:00",
   "clips": [
@@ -102,5 +102,7 @@
   "validation_errors": [],
   "written_by": "claude (hand-written NYE special)",
   "mode": "full",
-  "updated": "2026-12-31T08:57:38+00:00"
+  "updated": "2026-12-31T08:59:14+00:00",
+  "preview_file_id": "BAACAgUAAxkDAAN5azYZYd7pFyLZw04c78VCubE2D6YAAkwmAAL_LbBVnVAZmA8CtLo9BA",
+  "duration": 44.04
 }
