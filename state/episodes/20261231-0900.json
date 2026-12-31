@@ -1,9 +1,11 @@
 {
   "id": "20261231-0900",
-  "status": "awaiting_clips",
+  "status": "building",
   "production": "veo",
   "created": "2026-12-31T09:00:00+00:00",
-  "clips": [],
+  "clips": [
+    "BAACAgUAAxkBAAN3azYZAbaeI-BFy6sRK2lNmM31mMgAAksmAAL_LbBVYaGhgDLtnPc9BA"
+  ],
   "idea": {
     "topic": "The last night of the year: giving Jesus your list of failures",
     "angle": "At 11:58 PM on New Year's Eve, Sam, an 18-year-old Indian boy, sits alone on his apartment terrace in Coimbatore under fairy lights and a paper star lantern, clutching a page of broken 2026 promises. Jesus sits beside him; at midnight he turns the page into golden sparks among the fireworks and hands him a clean notebook. Sunrise over the coconut palms: a new start.",
@@ -98,5 +100,7 @@
     ]
   },
   "validation_errors": [],
-  "written_by": "claude (hand-written NYE special)"
+  "written_by": "claude (hand-written NYE special)",
+  "mode": "full",
+  "updated": "2026-12-31T08:57:38+00:00"
 }
