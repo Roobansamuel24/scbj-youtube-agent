@@ -1,6 +1,6 @@
 {
   "id": "20270101-0544",
-  "status": "approved",
+  "status": "posted",
   "created": "2027-01-01T05:44:00+00:00",
   "clips": [],
   "idea": {
@@ -178,7 +178,7 @@
     }
   ],
   "validation_errors": [],
-  "updated": "2027-01-02T16:00:00+00:00",
+  "updated": "2027-01-02T16:00:11+00:00",
   "image_sources": [
     "pollinations-flux",
     "pollinations-flux",
@@ -188,5 +188,9 @@
     "pollinations-flux"
   ],
   "preview_file_id": "BAACAgUAAxkDAAOHazdCWCPmmeob3I6Ydjucsv4DsPAAArYkAAL_LcBVUuogN9tF07A9BA",
-  "duration": 40.14
+  "duration": 40.14,
+  "youtube_id": "RWOJ8OtM47A",
+  "ig_pending": true,
+  "ig_reminders": 0,
+  "ig_last": 1798905610.5875287
 }
