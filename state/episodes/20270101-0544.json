@@ -1,6 +1,6 @@
 {
   "id": "20270101-0544",
-  "status": "awaiting_approval",
+  "status": "approved",
   "created": "2027-01-01T05:44:00+00:00",
   "clips": [],
   "idea": {
@@ -178,7 +178,7 @@
     }
   ],
   "validation_errors": [],
-  "updated": "2027-01-01T06:06:16+00:00",
+  "updated": "2027-01-02T16:00:00+00:00",
   "image_sources": [
     "pollinations-flux",
     "pollinations-flux",
